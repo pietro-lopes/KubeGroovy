@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.extensions.IBlockStateExtension;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +28,13 @@ public interface IBlockStateExtensionMixin {
 	}
 
 	@Inject(method = "getCloneItemStack", at = @At("HEAD"), cancellable = true)
-	private void kgy$getCloneItemStack(BlockPos pos, LevelReader level, boolean includeData, Player player, CallbackInfoReturnable<ItemStack> cir) {
+	private void kgy$getCloneItemStack(BlockPos pos, LevelReader level, boolean includeData, @Nullable Player player, CallbackInfoReturnable<ItemStack> cir) {
+		// Some blocks ask another state for its clone stack without a player (Ex Deorum's infested leaves
+		// pass null when delegating to the leaves they mimic). BlockEvents.picked is a player event, so skip it.
+		if (player == null) {
+			return;
+		}
+
 		BlockHitResult hit;
 		if (level instanceof Level actualLevel) {
 			double reach = player.blockInteractionRange();
