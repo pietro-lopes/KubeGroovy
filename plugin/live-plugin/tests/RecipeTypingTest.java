@@ -307,6 +307,7 @@ public final class RecipeTypingTest extends LivePluginTestCase {
 		Files.setLastModifiedTime(catalog, FileTime.fromMillis(System.currentTimeMillis() + 2000));
 		assertEquals(0, savedType.findMethodsByName("xp", false).length);
 		assertEquals(1, savedType.findMethodsByName("experience", false).length);
+		
 		// Query the actual provider directly, avoiding IDEA's previously memoized expression type.
 		Object config = loader.loadClass("RecipeSupport").getMethod("load", PsiElement.class).invoke(null, file);
 		PsiType type = (PsiType) loader.loadClass("RecipeSupport").getMethod("type", String.class, String.class, PsiElement.class, loader.loadClass("RecipeConfig"))

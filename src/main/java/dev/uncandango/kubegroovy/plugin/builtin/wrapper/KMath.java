@@ -19,7 +19,6 @@ public interface KMath {
 		return BlockPos.containing(x, y, z);
 	}
 
-	// why
 	static Vec3 v3(double x, double y, double z) {
 		return new Vec3(x, y, z);
 	}

@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/// Collects type suggestion providers and the wrapper rules consumed by LivePlugin.
 public final class TypeSuggestionRegistry {
 	private final Map<TypeInfo, List<ProviderRegistration>> providers = new LinkedHashMap<>();
 	private final List<DelegateRegistration> delegates = new ArrayList<>();
@@ -85,7 +84,6 @@ public final class TypeSuggestionRegistry {
 		registerDelegate(sourceType, TypeInfo.of(targetType), prefix);
 	}
 
-	/// Delegates a one-parameter wrapper to its contained type.
 	public void registerDelegate(Class<?> wrapperClass) {
 		Objects.requireNonNull(wrapperClass, "wrapperClass");
 		int parameterCount = wrapperClass.getTypeParameters().length;
@@ -95,7 +93,6 @@ public final class TypeSuggestionRegistry {
 		genericDelegates.putIfAbsent(TypeSuggestionCatalog.className(wrapperClass), 0);
 	}
 
-	/// Internal attribution used while plugin hooks are invoked during generation.
 	public void setCurrentOwner(String owner) {
 		currentOwner = Objects.requireNonNull(owner, "owner");
 	}

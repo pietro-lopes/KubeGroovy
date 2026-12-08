@@ -9,12 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-/// A recipe component that may delegate most of its logic to a parent component.
-/// A common example of using this would be to define a custom item output component
-/// with different serialization or matching logic, but that can still use the same
-/// base ItemOutput type as its parent.
-///
-/// @param <T> The value type of this component
+
+/// Delegate to a parent component when the value type is shared but serialization or replacement matching differs.
 public interface RecipeComponentWithParent<T> extends RecipeComponent<T> {
 	RecipeComponent<T> parentComponent();
 

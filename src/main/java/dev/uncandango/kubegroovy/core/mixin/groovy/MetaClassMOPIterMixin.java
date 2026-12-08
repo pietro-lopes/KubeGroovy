@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+
 /// Security wrappers must not prevent Groovy from selecting its nonvirtual super bridges.
 @Mixin(targets = "groovy.lang.MetaClassImpl$1MOPIter")
 public abstract class MetaClassMOPIterMixin {

@@ -84,8 +84,15 @@ public final class ClassFilter {
 		return result;
 	}
 	public boolean isAllowed(String name) {
-		return names.computeIfAbsent(name, n -> !deniedClasses.contains(n)
+		return names.computeIfAbsent(name, n -> !denied(n)
 			&& (allowedClasses.contains(n) || packageAllowed(n)));
+	}
+	/// A class deny also covers its nested classes, whose binary names extend the outer name with '$'.
+	private boolean denied(String name) {
+		for (var current = name; ; current = current.substring(0, current.lastIndexOf('$'))) {
+			if (deniedClasses.contains(current)) return true;
+			if (current.indexOf('$') < 0) return false;
+		}
 	}
 	private boolean packageAllowed(String name) {
 		var deny = deniedPackages.stream().filter(p -> inPackage(name, p)).mapToInt(String::length).max().orElse(-1);
@@ -96,7 +103,7 @@ public final class ClassFilter {
 		if (type.isArray()) return isAllowed(type.getComponentType());
 		return classes.computeIfAbsent(type, t -> !hidden(t) && !isTypeDenied(t)
 			&& (Path.class.isAssignableFrom(t) || isAllowed(t.getName())
-				|| t.isHidden() && t.isSynthetic() && allowedClasses.contains(t.getNestHost().getName()) && !deniedClasses.contains(t.getNestHost().getName()) && !isTypeDenied(t.getNestHost()) && !deniedClasses.contains(t.getName())));
+				|| t.isHidden() && t.isSynthetic() && allowedClasses.contains(t.getNestHost().getName()) && !denied(t.getNestHost().getName()) && !isTypeDenied(t.getNestHost()) && !denied(t.getName())));
 	}
 	public boolean isMethodAllowed(Class<?> receiver, Method method) {
 		if (!isMethodVisibilityAllowed(method.getDeclaringClass(), method.getModifiers())) return false;

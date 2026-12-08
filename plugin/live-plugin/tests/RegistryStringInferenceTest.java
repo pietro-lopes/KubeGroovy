@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 
-/** Exercises coercion and call applicability with both real contributors enabled. */
 public final class RegistryStringInferenceTest extends LivePluginTestCase {
 	private int fileNumber;
 	private Path events;

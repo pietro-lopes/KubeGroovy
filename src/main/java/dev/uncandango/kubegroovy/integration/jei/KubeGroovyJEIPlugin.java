@@ -100,7 +100,6 @@ public class KubeGroovyJEIPlugin implements IModPlugin {
 		}
 
 		if (remote != null) {
-			// Item
 
 			if (!remote.itemData().removedEntries().isEmpty() || !remote.itemData().completelyRemovedEntries().isEmpty()) {
 				var filterList = new ArrayList<Ingredient>(remote.itemData().removedEntries().size() + remote.itemData().completelyRemovedEntries().size());
@@ -118,7 +117,6 @@ public class KubeGroovyJEIPlugin implements IModPlugin {
 				ingredientManager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, removed);
 			}
 
-			// Fluid
 
 			if (!remote.fluidData().removedEntries().isEmpty() || !remote.fluidData().completelyRemovedEntries().isEmpty()) {
 				var filterList = new ArrayList<FluidIngredient>(remote.fluidData().removedEntries().size() + remote.fluidData().completelyRemovedEntries().size());
@@ -146,13 +144,11 @@ public class KubeGroovyJEIPlugin implements IModPlugin {
 		}
 
 		if (remote != null) {
-			// Item
 
 			if (!remote.itemData().addedEntries().isEmpty()) {
 				ingredientManager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, remote.itemData().addedEntries());
 			}
 
-			// Fluid
 
 			if (!remote.fluidData().addedEntries().isEmpty()) {
 				ingredientManager.addIngredientsAtRuntime(NeoForgeTypes.FLUID_STACK, remote.fluidData().addedEntries());

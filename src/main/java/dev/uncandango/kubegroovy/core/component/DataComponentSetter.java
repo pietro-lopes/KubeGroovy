@@ -12,9 +12,9 @@ import org.jspecify.annotations.Nullable;
 
 @RemapPrefixForGY("kgy$")
 public interface DataComponentSetter {
-	/// this method exists instead of non-null setters so people can use `set(x, null)` on the GY side
-	///
-	/// @implNote take care to hide any method named set with this signature, as it is likely not safe for null values!
+	
+	/// Accept null to remove a component through the script setter; hide competing set overloads that cannot accept
+	/// null.
 	<T> void kgy$override(DataComponentType<T> type, @Nullable T value);
 
 	@HideFromGY

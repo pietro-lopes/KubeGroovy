@@ -117,7 +117,9 @@ class ClassFilterTests {
 			"com.electronwill.nightconfig", "crash_assistant_relocated_libs", "dev.kostromdan.mods.crash_assistant",
 			"scala.io", "scala.sys", "com.mojang.realmsclient", "groovy.ui", "dev.langchain4j", "opennlp.tools",
 			"me.lucko.spark", "com.typesafe", "com.moandjiezana", "ai.onnxruntime", "com.euphoriapatches.shadow.com.google.gson",
-			"org.apache.commons.lang3.reflect")) {
+			"org.apache.commons.lang3.reflect",
+			"oshi", "it.unimi.dsi.fastutil.io", "org.apache.groovy.util", "jdk.jshell", "net.minecraft.data",
+			"net.minecraft.client.multiplayer.resolver")) {
 			for (var name : List.of(pkg, pkg + ".Blocked", pkg + ".nested.Blocked", pkg + ".nested.Blocked$Inner")) {
 				assertFalse(filter.isAllowed(name), name);
 			}
@@ -139,6 +141,40 @@ class ClassFilterTests {
 		filter.allow(type);
 		assertFalse(filter.isAllowed(type), "exact class denies still win");
 		assertTrue(filter.isAllowed("net.minecraft.util.Utilish"));
+	}
+
+	@Test void classDenialsCoverNestedClasses() throws Exception {
+		var filter = new ClassFilter();
+		filter.deny("pkg.Outer");
+		filter.allow("pkg.Outer$Allowed");
+		filter.deny("pkg.Open$Closed");
+		for (var name : List.of("pkg.Outer", "pkg.Outer$Inner", "pkg.Outer$Inner$1", "pkg.Outer$Allowed", "pkg.Open$Closed$Inner")) {
+			assertFalse(filter.isAllowed(name), name);
+		}
+		for (var name : List.of("pkg.OuterOther", "pkg.OuterOther$Inner", "pkg.Open", "pkg.Open$Other", "pkg.Open$ClosedOther")) {
+			assertTrue(filter.isAllowed(name), name);
+		}
+		var sandbox = sandbox();
+		assertFalse(sandbox.isAllowed("net.minecraft.util.Util$OS"));
+		assertFalse(sandbox.isAllowed(net.minecraft.util.Util.OS.class));
+		assertFalse(sandbox.isAllowed(net.minecraft.util.Util.OS[].class));
+		assertFalse(sandbox.isMethodAllowed(net.minecraft.util.Util.OS.class, net.minecraft.util.Util.OS.class.getMethod("openUri", String.class)));
+		assertTrue(sandbox.isAllowed(java.util.Map.Entry.class));
+	}
+
+	@Test void minecraftNetworkAndLoaderHelpersAreDenied() {
+		var filter = sandbox();
+		for (var name : List.of("net.minecraft.util.HttpUtil", "net.minecraft.network.Connection",
+			"net.minecraft.server.network.EventLoopGroupHolder", "net.minecraft.server.packs.DownloadQueue",
+			"net.minecraft.server.packs.DownloadQueue$BatchConfig", "net.minecraft.client.multiplayer.ServerStatusPinger",
+			"net.minecraft.client.gui.screens.ConnectScreen", "net.minecraft.client.renderer.texture.SkinTextureDownloader",
+			"org.apache.logging.log4j.util.LoaderUtil")) {
+			assertFalse(filter.isAllowed(name), name);
+		}
+		for (var name : List.of("net.minecraft.network.ConnectionProtocol", "net.minecraft.network.chat.Component",
+			"net.minecraft.database.Safe", "it.unimi.dsi.fastutil.ints.IntArrayList")) {
+			assertTrue(filter.isAllowed(name), name);
+		}
 	}
 
 	@Test void commonsReflectionAndSerializationTypesAreDenied() {

@@ -14,8 +14,6 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertFired;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Category 3. A KubeGroovy script reacts to spawned entities and manipulates them through the injected
-/// *KGY bindings; this verifies the effects Java-side, proving those bindings work end to end.
 @ForEachTest(groups = "kubegroovy.entity.behavior")
 public class EntityBehaviorTests {
 	private static final BlockPos POS = new BlockPos(1, 2, 1);

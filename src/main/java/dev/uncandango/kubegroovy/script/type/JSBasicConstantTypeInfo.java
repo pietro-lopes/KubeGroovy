@@ -3,7 +3,6 @@ package dev.uncandango.kubegroovy.script.type;
 import java.util.Collection;
 import java.util.Set;
 
-// null, undefined, true, false
 public record JSBasicConstantTypeInfo(String value) implements TypeInfo {
 	public static final JSBasicConstantTypeInfo NULL = new JSBasicConstantTypeInfo("null");
 	public static final JSBasicConstantTypeInfo UNDEFINED = new JSBasicConstantTypeInfo("undefined");

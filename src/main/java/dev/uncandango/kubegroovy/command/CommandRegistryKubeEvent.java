@@ -36,19 +36,7 @@ public class CommandRegistryKubeEvent implements KubeEvent {
 		return dispatcher.register(command);
 	}
 
-//	public ClassWrapper<Commands> getCommands() {
-//		return new ClassWrapper<>(Commands.class);
-//	}
 
-//	public ClassWrapper<ArgumentTypeWrappers> getArguments() {
-//		return new ClassWrapper<>(ArgumentTypeWrappers.class);
-//	}
 
-	// Used to access the static members of SharedSuggestionProvider
-	// can be used within commands like so:
-	// [cmd] .suggests((ctx, builder) => event.builtinSuggestions.suggest(["123", "456"], builder))
-//	public ClassWrapper<SharedSuggestionProvider> getBuiltinSuggestions() {
-//		return new ClassWrapper<>(SharedSuggestionProvider.class);
-//	}
 
 }

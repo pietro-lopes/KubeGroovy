@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 
 public class BlockEntityInfo implements BlockEntityAttachmentHandler {
 	public transient final BlockBuilder blockBuilder;
-	@SuppressWarnings("NotNullFieldNotInitialized") // lateinit field
+	@SuppressWarnings("NotNullFieldNotInitialized")
 	public transient BlockEntityType<?> entityType;
 	public transient CompoundTag initialData;
 	public transient boolean serverTicking;

@@ -139,7 +139,6 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 		return this;
 	}
 
-	// intended for use by scripts
 	@Nullable
 	public Object get(String key) {
 		for (var h : valueMap.holders) {
@@ -158,10 +157,8 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 		}
 		return null;
 
-		//throw new MissingComponentException(key, null, valueMap.keySet()).source(sourceLine);
 	}
 
-	// intended for use by scripts
 	public KubeRecipe set(String key, Object value) {
 		var cx = Context.getCurrent();
 		for (var h : valueMap.holders) {
@@ -239,28 +236,13 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 		}
 	}
 
-	/// Perform additional validation after the recipe has been loaded.
 	public void validate(RecipeValidationContext cx) {
 	}
 
-	/// Final validation hook that runs right before this recipe is serialized back into JSON.
-	///
-	/// This is useful for schemas that fill some values via custom functions (not constructor args),
-	/// where [#afterLoaded(RecipeValidationContext)] is too early to validate "fully-built" recipes.
-	///
-	/// Addons should prefer throwing a [KubeRuntimeException]
-	/// subtype here when validation fails. In particular,
-	/// [RecipeComponentException] or
-	/// [InvalidRecipeComponentValueException] will preserve
-	/// component/key/value context in the logged error, which is more useful than throwing a plain
-	/// runtime exception.
-	///
-	/// If this throws during recipe processing, KubeGroovy will:
-	/// - revert modified existing recipes back to their original JSON
-	/// - drop newly created recipes (so they don't end up as broken JSON in the final map)
-	///
-	/// @throws KubeRuntimeException preferably, or another runtime exception, if the recipe is
-	/// invalid for final serialization
+	
+	/// Validate fully built recipes immediately before serialization, after custom functions have run. Component
+	/// exceptions preserve key/value diagnostics. Failure restores existing recipes' original JSON and drops newly
+	/// created recipes.
 	public void validateForWrite(RecipeValidationContext cx) throws KubeRuntimeException {
 	}
 
@@ -309,7 +291,6 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 		return false;
 	}
 
-	// RecipeLikeKGY methods //
 
 	@Override
 	public ResourceKey<RecipeSerializer<?>> kgy$getTypeKey() {
@@ -476,6 +457,7 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 			var prefix = gy.id.getNamespace() + ":kgy/" + gy.id.getPath() + "/";
 
 			if (ids == null || ids.isEmpty()) {
+				
 				// exclude the changed marker so the hash doesn't depend on the script line
 				var marker = json.remove(CHANGED_MARKER);
 				ids = StringUtilsWrapper.getUniqueId(json);
@@ -539,7 +521,6 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 			.source(sourceLine);
 	}
 
-	/// Only used by [KubeRecipe#getOrCreateId()] and [KubeRecipe#serializeChanges()] in rare case that a recipe can be another recipe type than itself (e.g. KubeGroovy:shaped -> minecraft:crafting\_shaped)
 	public RecipeTypeFunction getSerializationTypeFunction() {
 		return type;
 	}
@@ -560,7 +541,6 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 				var rid = id != null ? id.toString() : "<no id>";
 				ConsoleGY.SERVER.error("Failed to serialize recipe %s[%s]: %s".formatted(rid, type, ex.toString()), sourceLine, ex, RecipesKubeEvent.CREATE_RECIPE_SKIP_ERROR);
 
-				// if this is an existing recipe, keep vanilla/mod JSON instead of crashing the whole reload
 				if (originalJson != null) {
 					json = (JsonObject) JsonUtils.copy(originalJson);
 					changed = false;
@@ -604,7 +584,8 @@ public class KubeRecipe implements RecipeLikeKGY, GroovyObject {
 				var serializer = type.schemaType.getSerializer();
 				var ops = type.event.ops.json();
 
-				// people apparently violate the contract here?!
+				
+				// Accept a null codec from third-party serializers and report it as a decode error.
 				//noinspection OptionalOfNullableMisuse
 				Optional.ofNullable(serializer.codec())
 					.map(DataResult::success)

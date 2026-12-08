@@ -36,7 +36,7 @@ public class DataExport {
 	@HideFromGY
 	public static DataExport export = null;
 
-	@SuppressWarnings("NotNullFieldNotInitialized") // it's a lateinit field
+	@SuppressWarnings("NotNullFieldNotInitialized")
 	public CommandSourceStack source;
 
 	private final Map<String, Callable<byte[]>> exportedFiles = new ConcurrentHashMap<>();

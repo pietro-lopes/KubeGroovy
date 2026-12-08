@@ -27,6 +27,7 @@ public interface NBTIOWrapper {
 		}
 	}
 
+	
 	/** Script-safe overload: accepts a game-relative string and validates it. */
 	static CompoundTag read(Object path) throws IOException {
 		var cx = Context.getCurrent();
@@ -45,6 +46,7 @@ public interface NBTIOWrapper {
 		}
 	}
 
+	
 	/** Script-safe overload: converts Groovy maps and validates the path. */
 	static void write(Object path, Object nbt) throws IOException {
 		write(MiscWrappers.wrapPath(path), NBTWrapper.wrapCompound(nbt));

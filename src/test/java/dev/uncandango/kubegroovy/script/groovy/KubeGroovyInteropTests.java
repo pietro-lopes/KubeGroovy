@@ -51,9 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Focused regression coverage for the Groovy-only interoperability layer. */
 class KubeGroovyInteropTests {
-	//private static final ScopedValue<Context> CONTEXT = ScopedValue.newInstance();
 	public Context cx = null;
 
 	@BeforeEach
@@ -63,7 +61,6 @@ class KubeGroovyInteropTests {
 
 	@AfterEach
 	void clearContext() {
-		//Context.setCurrent(null);
 	}
 
 	@Test
@@ -241,45 +238,7 @@ class KubeGroovyInteropTests {
 		assertDoesNotThrow(() -> RegistryKubeEvent.class.getMethod("create", KubeIdentifier.class, KubeIdentifier.class));
 	}
 
-//	@Test
-//	void utilsRunAsyncPropagatesContext() {
-//		var context = new Context(new ContextFactory());
-//		var seenRun = new AtomicReference<Context>();
-//		var seenSupply = new AtomicReference<Context>();
-//		ScopedValue.where(KubeGroovyContext.CURRENT, context).run(() -> {
-//			UtilsWrapper.runAsync(() -> seenRun.set(Context.getCurrent())).join();
-//			var supplied = UtilsWrapper.supplyAsync(() -> Context.getCurrent()).join();
-//			seenSupply.set((Context) supplied);
-//		});
-//		assertSame(context, seenRun.get());
-//		assertSame(context, seenSupply.get());
-//	}
 
-//	@Test
-//	void remapPrecedenceContextInjectionAndHiddenMembersAreStable() {
-//		KubeGroovyMetaClassCreationHandle.refresh(BridgeTarget.class);
-//		var target = new BridgeTarget();
-//
-//		// A regular Java getter wins over an annotated fallback alias.
-//		assertEquals("normal", InvokerHelper.getProperty(target, "alias"));
-//		assertEquals("renamed", InvokerHelper.getProperty(target, "renamed"));
-//
-//		var context = new Context(new ContextFactory());
-//		ScopedValue.where(KubeGroovyContext.CURRENT, context).run(() -> {
-//			assertEquals("context:context", InvokerHelper.invokeMethod(target, "contextValue", new Object[]{"context"}));
-//		});
-//
-//		var configuration = new CompilerConfiguration();
-//		configuration.getOptimizationOptions().put("indy", true);
-//		var shell = new GroovyShell(getClass().getClassLoader(), new Binding(Map.of("target", target)), configuration);
-//		var values = ScopedValue.where(KubeGroovyContext.CURRENT, context).call(() ->
-//			shell.evaluate("target.mutable = 'changed'; [target.alias, target.value, target.ready, target.renamed, target.time, target.prefixedRenamed, target.contextProperty, target.mutable]"));
-//		assertEquals(List.of("normal", "value", true, "renamed", "time", "prefixed", "context", "changed"), values);
-//		assertThrows(MissingPropertyException.class, () -> shell.evaluate("target.hidden"));
-//
-//		assertThrows(MissingPropertyException.class, () -> InvokerHelper.getProperty(target, "hidden"));
-//		assertThrows(MissingMethodException.class, () -> InvokerHelper.invokeMethod(target, "doesNotExist", new Object[0]));
-//	}
 
 	@Test
 	void activeSandboxBlocksDangerousCalls() {
@@ -294,22 +253,6 @@ class KubeGroovyInteropTests {
 		});
 	}
 
-//	@Test
-//	void constructorsUseRegisteredTypeWrappers() {
-//		var wrappers = new TypeWrappers();
-//		wrappers.register(WrappedValue.class, (cx, value, target) -> new WrappedValue(String.valueOf(value)), true);
-//		var context = new Context(new ContextFactory() {
-//			@Override
-//			public TypeWrappers getTypeWrappers() {
-//				return wrappers;
-//			}
-//		});
-//
-//		var constructed = (ConstructorTarget) ScopedValue.where(Context.CURRENT, context).call(() ->
-//			InvokerHelper.invokeConstructorOf(ConstructorTarget.class, new Object[]{"wrapped"}));
-//
-//		assertEquals("wrapped", constructed.value.value());
-//	}
 
 	private static boolean hasCause(Throwable error, Class<? extends Throwable> type) {
 		for (var current = error; current != null; current = current.getCause()) {

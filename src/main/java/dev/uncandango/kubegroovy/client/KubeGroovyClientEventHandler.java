@@ -162,20 +162,6 @@ public class KubeGroovyClientEventHandler {
 
 	@SubscribeEvent
 	public static void registerCoreShaders(RegisterRenderPipelinesEvent event) {
-		/*var shaderId = Identifier.withDefaultNamespace("kubegroovy/rendertype_highlight");
-		HighlightRenderer.HIGHLIGHT_PIPELINE_BLOCK = RenderPipeline.builder()
-			.withLocation(shaderId)
-			.withVertexShader(shaderId)
-			.withFragmentShader(shaderId)
-			.withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
-			.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-			.withCull(true)
-			.withoutBlend()
-			.withColorWrite(true, true)
-			.withDepthWrite(true)
-			.build();
-		event.registerPipeline(HighlightRenderer.HIGHLIGHT_PIPELINE_BLOCK);
-		*/
 	}
 
 	@SubscribeEvent
@@ -370,54 +356,6 @@ public class KubeGroovyClientEventHandler {
 		}
 	}
 
-	/*private void postAtlasStitch(TextureAtlas atlas) {
-		if (!ClientProperties.get().getExportAtlases()) {
-			return;
-		}
-
-		GL11.glBindTexture(GL11.GL_TEXTURE_2D, atlas.getId());
-		var w = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH);
-		var h = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-
-		if (w <= 0 || h <= 0) {
-			return;
-		}
-
-		var image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-		var pixels = new int[w * h];
-
-		var result = BufferUtils.createIntBuffer(w * h);
-		GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, result);
-		result.get(pixels);
-
-		image.setRGB(0, 0, w, h, pixels, 0, w);
-
-		var path = KubeGroovyPaths.EXPORT.resolve(atlas.identifier().getNamespace() + "/" + atlas.identifier().getPath());
-
-		if (!Files.exists(path.getParent())) {
-			try {
-				Files.createDirectories(path.getParent());
-			} catch (Exception ex) {
-				ex.printStackTrace();
-				return;
-			}
-		}
-
-		if (!Files.exists(path)) {
-			try {
-				Files.createFile(path);
-			} catch (Exception ex) {
-				ex.printStackTrace();
-				return;
-			}
-		}
-
-		try (var stream = Files.newOutputStream(path)) {
-			ImageIO.write(image, "PNG", stream);
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		}
-	}*/
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public static void openScreenEvent(ScreenEvent.Opening event) {

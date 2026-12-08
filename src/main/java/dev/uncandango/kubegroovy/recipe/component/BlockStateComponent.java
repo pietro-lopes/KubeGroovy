@@ -48,8 +48,7 @@ public record BlockStateComponent(ResourceKey<RecipeComponentType<?>> type, bool
 				if (map == null) {
 					yield BlockWrapper.parseBlockState(String.valueOf(from));
 				} else {
-					// this is formatted like so:
-					// { Name: "blockid", Properties: {Property: "value"}}
+					// Read the block-state object shape: {Name: "blockid", Properties: {Property: "value"}}.
 					yield BlockState.CODEC.parse(JsonOps.INSTANCE, JsonUtils.GSON.toJsonTree(from)).getPartialOrThrow(message -> {
 						throw new KubeRuntimeException("Failed to parse blockstate: " + message);
 					});

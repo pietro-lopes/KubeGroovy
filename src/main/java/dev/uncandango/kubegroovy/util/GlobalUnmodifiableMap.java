@@ -12,12 +12,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * An unmodifiable Map backing `global` in server and startup scripts.
- * It delegates its operations to the underlying unmodifiable map.
- * Its exceptions will contain a message explaining what went wrong.
- */
-public class GlobalUnmodifiableMap<K, V> implements Map<K, V> { // CustomJavaToGyWrapper
+public class GlobalUnmodifiableMap<K, V> implements Map<K, V> {
 	private static final String MESSAGE = "'global' cannot be assigned to in client or server scripts";
 	private final Map<K, V> unmodifiableMap;
 
@@ -102,9 +97,4 @@ public class GlobalUnmodifiableMap<K, V> implements Map<K, V> { // CustomJavaToG
 	public String toString() {
 		return unmodifiableMap.toString();
 	}
-//
-//	@Override
-//	public Scriptable convertJavaToGy(Context cx, Scriptable scope, TypeInfo staticType) {
-//		return new NativeJavaReadonlyMap(cx, scope, this, this, staticType, MESSAGE);
-//	}
 }

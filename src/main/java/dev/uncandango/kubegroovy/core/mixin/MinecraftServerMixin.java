@@ -137,7 +137,8 @@ public abstract class MinecraftServerMixin implements MinecraftServerKGY {
 		CompletableFuture.runAsync(() -> kgy$afterResourcesLoaded(true), kgy$self());
 	}
 
-	// There's a good chance this will break in the future, but currently that's the only reliable way to both inject packs and reload scripts before resources that I could find
+	
+	// Inject packs and reload scripts before resource listeners consume their generated data.
 	@WrapOperation(method = "lambda$reloadResources$1", at = @At(
 		value = "NEW",
 		target = "(Lnet/minecraft/server/packs/PackType;Ljava/util/List;)Lnet/minecraft/server/packs/resources/MultiPackResourceManager;")

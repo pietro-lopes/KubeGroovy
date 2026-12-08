@@ -50,19 +50,8 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/// Logger for a given [ScriptType], exposed to scripts as the global `console`.
-///
-/// By default, one instance of this class exists for each [ScriptType] that survives across
-/// reloads and whose log file is cleared by [#resetFile()] on reload, though custom console
-/// instances may additionally be created by users (these also save to the script type's `.log``)
-///
-/// Messages are written to:
-///
-///   - The SLF4J [Logger] (i.e. the game log / stdout)
-///   - The per-type log file at `logs/kubegroovy/<type>.log`, asynchronously via the type's background executor
-///   - Any connected web-socket clients via [KubeGroovyWeb]
-///
-/// @see JavaWrapper#createConsole(KubeGroovyContext, String)
+/// Expose a console per script type across reloads. Messages go to the game logger, an asynchronously written
+/// per-type log and connected web clients; reload resets the per-type file.
 @NullUnmarked
 public class ConsoleGY {
 	public static ConsoleGY STARTUP;

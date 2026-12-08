@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.function.Consumer;
 
+
 /// Script-defined `test_function` body. Game-test assertion failures pass through untouched;
 /// any other script error is logged with its source line and reported as a test failure.
 public record ScriptTestFunction(Identifier id, SourceLine sourceLine, Consumer<GameTestHelper> body) implements Consumer<GameTestHelper> {

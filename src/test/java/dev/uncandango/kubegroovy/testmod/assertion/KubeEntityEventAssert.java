@@ -4,8 +4,6 @@ import dev.uncandango.kubegroovy.entity.KubeEntityEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.assertj.core.api.AbstractAssert;
 
-/// AssertJ entry point for asserting on any [KubeEntityEvent] - which every entity event and most
-/// block events implement - from a game-test script via {@code TestRuntime.assertThat(event)}.
 public class KubeEntityEventAssert extends AbstractAssert<KubeEntityEventAssert, KubeEntityEvent> {
 	public KubeEntityEventAssert(KubeEntityEvent actual) {
 		super(actual, KubeEntityEventAssert.class);

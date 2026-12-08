@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
-/** Compares ordinary indexed signatures with the actual LivePlugin event methods. */
 public final class EventInferenceTest extends LivePluginTestCase {
 	private int fileNumber;
 	@Override
@@ -75,6 +74,7 @@ public final class EventInferenceTest extends LivePluginTestCase {
 				throw new RuntimeException(error);
 			}
 		});
+		
 		// IDEA's PathClassLoader does not expose the compiler to ToolProvider.
 		String executable = System.getProperty("os.name").startsWith("Windows") ? "javac.exe" : "javac";
 		List<String> arguments = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", executable).toString(),

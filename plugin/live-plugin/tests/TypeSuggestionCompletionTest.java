@@ -19,7 +19,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-/** Exercises the actual contributor and insert handler, rather than assembling replacements from helper ranges. */
 public final class TypeSuggestionCompletionTest extends LivePluginTestCase {
 	private ClassLoader loader;
 	private Path config;

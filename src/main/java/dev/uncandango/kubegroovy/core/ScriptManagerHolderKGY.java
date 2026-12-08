@@ -3,7 +3,7 @@ package dev.uncandango.kubegroovy.core;
 import dev.uncandango.kubegroovy.server.ServerScriptManager;
 import org.jspecify.annotations.NullUnmarked;
 
-@NullUnmarked // safe to call from both spots where we need it
+@NullUnmarked
 public interface ScriptManagerHolderKGY {
 	void kgy$setScriptManager(ServerScriptManager manager);
 

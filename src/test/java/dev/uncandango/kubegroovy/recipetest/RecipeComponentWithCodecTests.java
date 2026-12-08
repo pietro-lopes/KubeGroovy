@@ -8,6 +8,9 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import dev.uncandango.kubegroovy.recipe.component.RecipeComponentWithCodec;
 import dev.uncandango.kubegroovy.recipe.component.StringComponent;
+import dev.uncandango.kubegroovy.script.ScriptManager;
+import dev.uncandango.kubegroovy.script.annotations.HideFromGY;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,6 +53,18 @@ class RecipeComponentWithCodecTests {
 
 		static {
 			InitializationTracker.initialized = true;
+		}
+	}
+
+	private static final class HiddenFields {
+		@HideFromGY
+		private static final Codec<String> CODEC = Codec.STRING;
+	}
+
+	@BeforeAll
+	static void policy() {
+		if (ScriptManager.getClassFilterIfInitialized() == null) {
+			ScriptManager.initializeClassFilter();
 		}
 	}
 
@@ -112,6 +127,14 @@ class RecipeComponentWithCodecTests {
 		var wrapper = new RecipeComponentWithCodec<>(StringComponent.STRING, Codec.STRING);
 		assertSame(StringComponent.STRING.type(), wrapper.type());
 		assertTrue(wrapper.codecReference().isEmpty());
+	}
+
+	@Test
+	void rejectsClassesAndFieldsDeniedByTheClassFilter() {
+		var type = resolve(java.io.FileWriter.class).error().orElseThrow().message();
+		assertTrue(type.contains("Class not allowed by class filter: java.io.FileWriter#CODEC"), type);
+		var field = resolve(HiddenFields.class).error().orElseThrow().message();
+		assertTrue(field.contains("Codec field not allowed by class filter: " + HiddenFields.class.getName() + "#CODEC"), field);
 	}
 
 	private static DataResult<RecipeComponentWithCodec<String>> resolve(Class<?> owner) {

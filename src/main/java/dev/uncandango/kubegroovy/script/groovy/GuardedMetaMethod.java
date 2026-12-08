@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 
+
 /// Preserves the exposed signature while ensuring indy cannot bypass invocation guards.
 public final class GuardedMetaMethod extends GeneratedMetaMethod {
 	private static final MethodHandle INVOKE;
@@ -79,6 +80,7 @@ public final class GuardedMetaMethod extends GeneratedMetaMethod {
 		try {
 			result = delegate.invoke(receiver, arguments);
 		} catch (InvokerInvocationException exception) {
+			
 			// Direct indy handles preserve event control-flow exceptions; reflective invocation must too.
 			var cause = exception.getCause();
 			if (cause != null) return GuardedMetaMethod.<RuntimeException, Object>rethrow(cause);

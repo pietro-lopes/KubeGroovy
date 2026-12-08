@@ -213,6 +213,7 @@ public interface MiscWrappers {
 			return tryParseInt(m.get("mean"))
 				.apply3(MiscWrappers::toClampedNormal, tryParseFloat(m.get("deviation")), parseFloatBounds(m));
 		} else if (m.containsKey("value") && !hasRangeBounds(m)) {
+			
 			// A lone value is a constant; UniformFloat.of(f, f) would throw
 			// ("Max must exceed min"), mirroring the bare-number form above.
 			return tryParseFloat(m.get("value")).map(ConstantFloat::of);

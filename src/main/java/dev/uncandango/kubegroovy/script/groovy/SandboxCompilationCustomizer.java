@@ -23,6 +23,7 @@ import org.codehaus.groovy.syntax.Types;
 import java.util.ArrayList;
 import java.util.Set;
 
+
 /// Instruments authored code while leaving compiler linkage calls private to the engine.
 final class SandboxCompilationCustomizer extends CompilationCustomizer {
 	private static final String CHECKED = SandboxCompilationCustomizer.class.getName();
@@ -49,7 +50,7 @@ final class SandboxCompilationCustomizer extends CompilationCustomizer {
 					@Override
 					public void visitAnnotations(AnnotatedNode annotated) {
 						for (var annotation : annotated.getAnnotations()) {
-							if (annotation.getLineNumber() < 0) continue; // Engine-added BaseScript and generated metadata.
+							if (annotation.getLineNumber() < 0) continue;
 							String name = annotationName(source, annotation.getClassNode());
 							if (BLOCKED_ANNOTATIONS.contains(name) || !filter.isAllowed(name)) throw SandboxRuntime.blocked("annotation " + name);
 						}
@@ -72,7 +73,7 @@ final class SandboxCompilationCustomizer extends CompilationCustomizer {
 				if (Class.forName(candidate, false, SandboxCompilationCustomizer.class.getClassLoader()).isAnnotation()) return candidate;
 			} catch (ClassNotFoundException ignored) {}
 		}
-		return name; // Groovy reports unresolved source annotations during normal resolution.
+		return name;
 	}
 
 	@Override
@@ -80,6 +81,7 @@ final class SandboxCompilationCustomizer extends CompilationCustomizer {
 		var transformer = new ClassCodeExpressionTransformer() {
 			@Override
 			public void visitAnnotations(AnnotatedNode annotated) {
+				
 				// Annotation constants must retain their JVM representation; they are not runtime expressions.
 				for (var annotation : annotated.getAnnotations()) {
 					for (var value : annotation.getMembers().values()) value.visit(new CodeVisitorSupport() {
@@ -106,6 +108,7 @@ final class SandboxCompilationCustomizer extends CompilationCustomizer {
 					closure.getCode().visit(this);
 					return closure;
 				}
+				
 				// Assignment targets must remain assignable; protect their receiver, then guard the assigned value.
 				if (expression instanceof BinaryExpression binary && Types.isAssignment(binary.getOperation().getType())) {
 					var left = binary.getLeftExpression();

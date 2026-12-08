@@ -34,19 +34,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
-/// Bound into scripts as {@code $TestRuntime} so a script can report a passing condition back to
-/// the game test that drives it, e.g. {@code $TestRuntime.pass('block.break.dirt')}.
-///
-/// Markers are counted (so a test can assert an event fired once or repeatedly) and stored in
-/// concurrent collections because {@link #pass} runs on the server thread as events fire while the
-/// game test polls from its own sequence. A test clears only the marker(s) it owns via {@link #clear}
-/// so parallel or reordered tests can't wipe each other's in-flight markers. Startup-fired markers
-/// (e.g. {@code BlockEvents.modification}) use {@link #passStartup} so they survive other tests' clears.
-///
-/// A script can also assert on the event object with AssertJ via {@link #assertThat}, wrapped in a
-/// {@link #check} block, e.g. {@code $TestRuntime.check('block.broken', () => assertThat(event.block).hasId('minecraft:dirt'))}.
-/// The event dispatcher swallows exceptions thrown by a handler, so {@link #check} captures any failure
-/// under the marker and {@link #verify} re-throws it on the game-test thread with AssertJ's message.
+
+/// Count script markers independently so concurrent tests clear only their own state. Preserve startup markers
+/// across clears and capture script assertion failures for rethrow on the game-test thread.
 public class TestRuntime {
 	private static final Map<String, Integer> COUNTS = new ConcurrentHashMap<>();
 	private static final Set<String> STARTUP = ConcurrentHashMap.newKeySet();
@@ -79,27 +69,23 @@ public class TestRuntime {
 		return STARTUP.contains(id);
 	}
 
-	/// Snapshot of marker fire counts, for the test-control web API (`GET /api/test/markers`).
 	public static Map<String, Integer> snapshotCounts() {
 		return Map.copyOf(COUNTS);
 	}
 
-	/// Snapshot of captured script assertion failures by marker id, for the test-control web API.
 	public static Map<String, String> snapshotFailures() {
 		var out = new HashMap<String, String>();
 		FAILURES.forEach((id, error) -> out.put(id, String.valueOf(error.getMessage())));
 		return Map.copyOf(out);
 	}
 
-	/// Snapshot of startup-persistent markers, for the test-control web API.
 	public static Set<String> snapshotStartup() {
 		return Set.copyOf(STARTUP);
 	}
 
-	/// Marks {@code id} reached and runs the script's assertions, capturing any failure they throw so
-	/// it survives to [#verify]. Catches [Throwable] (not just [AssertionError]) because a failure at
-	/// script-load time would otherwise abort loading, and Groovy can surface an assertion wrapped in
-	/// its own exception type - [#asAssertionError] unwraps it back to the underlying [AssertionError].
+	
+	/// Capture script assertion failures for verify(), including wrapped Groovy failures and load-time errors that
+	/// would otherwise abort fixture loading.
 	public static void check(String id, Runnable assertions) {
 		pass(id);
 
@@ -124,6 +110,7 @@ public class TestRuntime {
 		return new AssertionError("[" + id + "] " + error.toString(), error);
 	}
 
+	
 	/// Re-throws any assertion failure captured under {@code id}, so the game test fails on its own
 	/// thread with AssertJ's message instead of merely timing out.
 	public static void verify(String id) {
@@ -134,7 +121,6 @@ public class TestRuntime {
 		}
 	}
 
-	/// Fails if a script-read value is null or Groovy's legacy {@code undefined}; useful for getter fixtures.
 	public static void assertDefined(String label, @Nullable Object value) {
 		if (value == null) {
 			throw new AssertionError("Expected '" + label + "' to be defined but was: " + value);
@@ -173,8 +159,6 @@ public class TestRuntime {
 		return Assertions.assertThat(actual);
 	}
 
-	/// Boundaries for wrapper tests. Each declares a wrapped Java type, so an explicit Groovy cast
-	/// can be passed to the method and the returned object can be asserted end to end.
 
 	public static Vec3 asVec3(Vec3 value) {
 		return value;

@@ -68,8 +68,6 @@ import static net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/// Integration for the registry builder examples in `wiki_builders.groovy`. Each active builder family is
-/// exercised through the public Minecraft or NeoForge registry and representative configured values.
 @ForEachTest(groups = "kubegroovy.builder")
 public class RegistryBuilderTests {
 	private static final Ingredient TAB_CONTENT = Ingredient.of(Items.DIRT, Items.GRASS_BLOCK);

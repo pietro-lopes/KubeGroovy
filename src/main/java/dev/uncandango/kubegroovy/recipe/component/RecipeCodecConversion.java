@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.uncandango.kubegroovy.script.ScriptManager;
 import dev.uncandango.kubegroovy.script.type.TypeConsolidator;
 import dev.uncandango.kubegroovy.script.type.TypeInfo;
 import dev.uncandango.kubegroovy.util.Cast;
@@ -21,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/// A bidirectional projection between a component's value class and a foreign codec's value class.
 public record RecipeCodecConversion(String className, Map<String, Property> properties, Optional<List<String>> parentConstructor, Optional<List<String>> codecConstructor) {
 	public static final Codec<RecipeCodecConversion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		Codec.STRING.fieldOf("class").forGetter(RecipeCodecConversion::className),
@@ -57,6 +57,10 @@ public record RecipeCodecConversion(String className, Map<String, Property> prop
 	public <T> DataResult<Codec<T>> adapt(Class<T> parent, Codec<?> codec) {
 		try {
 			var foreign = Class.forName(className, false, RecipeCodecConversion.class.getClassLoader());
+			var filter = ScriptManager.getClassFilter();
+			if (!filter.isAllowed(foreign) || !filter.isAllowed(parent)) {
+				return DataResult.error(() -> "Class not allowed by class filter: " + parent.getName() + " <-> " + className);
+			}
 			var parentPlan = constructor(parent, parentConstructor, Map.of(), Map.of());
 			var names = parentPlan.names();
 			if (!names.containsAll(properties.keySet())) {
@@ -115,6 +119,9 @@ public record RecipeCodecConversion(String className, Map<String, Property> prop
 			for (var current = owner; current != null && current != Object.class; current = current.getSuperclass()) {
 				try {
 					var method = current.getDeclaredMethod(property.name());
+					if (!ScriptManager.getClassFilter().isMethodAllowed(owner, method)) {
+						throw new IllegalArgumentException("Property accessor not allowed by class filter: " + method);
+					}
 					if (Modifier.isStatic(method.getModifiers()) || method.getReturnType() == void.class || !method.trySetAccessible()) {
 						throw new IllegalArgumentException("Property accessor must be accessible, non-static, and return a value: " + method);
 					}
@@ -129,6 +136,9 @@ public record RecipeCodecConversion(String className, Map<String, Property> prop
 		for (var current = owner; current != null && current != Object.class; current = current.getSuperclass()) {
 			try {
 				var field = current.getDeclaredField(property.name());
+				if (!ScriptManager.getClassFilter().isFieldAllowed(owner, field)) {
+					throw new IllegalArgumentException("Property field not allowed by class filter: " + field);
+				}
 				if (Modifier.isStatic(field.getModifiers()) || !field.trySetAccessible()) {
 					throw new IllegalArgumentException("Property field must be accessible and non-static: " + field);
 				}
@@ -183,6 +193,9 @@ public record RecipeCodecConversion(String className, Map<String, Property> prop
 			throw new IllegalArgumentException("Cannot identify a unique constructor for " + owner.getName() + "; specify constructor property order (found " + candidates.size() + " candidates)");
 		}
 		var result = candidates.getFirst();
+		if (!ScriptManager.getClassFilter().isConstructorAllowed(result.constructor())) {
+			throw new IllegalArgumentException("Constructor not allowed by class filter: " + result.constructor());
+		}
 		if (!result.constructor().trySetAccessible()) {
 			throw new IllegalArgumentException("Inaccessible constructor: " + result.constructor());
 		}

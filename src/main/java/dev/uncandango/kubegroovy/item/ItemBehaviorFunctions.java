@@ -31,7 +31,7 @@ public interface ItemBehaviorFunctions {
 	@HideFromGY
 	ItemBehavior kgy$getOrCreateBehavior();
 
-	@HideFromGY // Used only in item builders
+	@HideFromGY
 	default ItemBehaviorFunctions displayName(Component component, boolean formattedDisplayName) {
 		ItemBehavior behavior = kgy$getOrCreateBehavior();
 		behavior.displayName = component;
@@ -136,7 +136,7 @@ public interface ItemBehaviorFunctions {
 		return this;
 	}
 
-	@HideFromGY // Used only in item builders
+	@HideFromGY
 	default ItemBehaviorFunctions foodEaten(Consumer<FoodEatenKubeEvent> foodEaten) {
 		kgy$getOrCreateBehavior().foodEaten = foodEaten;
 		return this;

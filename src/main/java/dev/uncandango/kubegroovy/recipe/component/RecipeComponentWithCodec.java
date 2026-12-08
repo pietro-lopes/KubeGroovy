@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.uncandango.kubegroovy.recipe.schema.RecipeSchemaStorage;
+import dev.uncandango.kubegroovy.script.ScriptManager;
 import dev.uncandango.kubegroovy.util.Cast;
 import dev.uncandango.kubegroovy.util.OpsContainer;
 import net.minecraft.resources.ResourceKey;
@@ -30,6 +31,7 @@ public record RecipeComponentWithCodec<T>(RecipeComponent<T> parent, Codec<T> co
 		this(parent, codec, codecReference, Optional.empty());
 	}
 
+	
 	/// Resolves a static codec field without exposing its reflective handle.
 	public static <T> DataResult<RecipeComponentWithCodec<T>> resolve(RecipeComponent<T> parent, CodecReference reference) {
 		return resolve(parent, reference, Optional.empty());
@@ -56,7 +58,14 @@ public record RecipeComponentWithCodec<T>(RecipeComponent<T> parent, Codec<T> co
 			var target = className + "#" + field;
 			try {
 				var owner = Class.forName(className, false, RecipeComponentWithCodec.class.getClassLoader());
+				var filter = ScriptManager.getClassFilter();
+				if (!filter.isAllowed(owner)) {
+					return DataResult.error(() -> "Class not allowed by class filter: " + target);
+				}
 				var member = owner.getDeclaredField(field);
+				if (!filter.isFieldAllowed(owner, member)) {
+					return DataResult.error(() -> "Codec field not allowed by class filter: " + target);
+				}
 				if (!Modifier.isStatic(member.getModifiers())) {
 					return DataResult.error(() -> "Codec field " + target + " must be static");
 				}

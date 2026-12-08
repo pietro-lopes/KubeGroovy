@@ -47,8 +47,9 @@ public record CreativeTabIngredient(CreativeModeTab tab) implements ICustomIngre
 		return CommonProperties.get().serverOnly;
 	}
 
-	// we do need this override since ICustomIngredient has default false
-	// and all of our ingredients are safe
+	
+	// Override ICustomIngredient's unsafe default because this ingredient can be evaluated during recipe
+	// filtering.
 	@Override
 	public boolean kgy$canBeUsedForMatching() {
 		return true;

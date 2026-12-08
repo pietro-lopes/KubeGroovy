@@ -33,11 +33,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Java-side check for the item, fluid and tag icon export (`/kgy export-icons`,
-/// see [ItemIconExportScreen]). Runs a fixed icon set through representative
-/// output sizes and checks paths, dimensions, selection and overlay pixels.
-/// Client-only: screenshots need the real client window, so this holder is
-/// absent from `runGametest`.
+
+/// Export representative item, fluid and tag icons and inspect their saved pixels. This holder needs a real client
+/// window and is absent from dedicated-server runs.
 @ForEachTest(groups = "kubegroovy.client.icon", side = Dist.CLIENT)
 public class ItemIconExportTests {
 	private static final List<Identifier> IDS = List.of(
@@ -222,6 +220,7 @@ public class ItemIconExportTests {
 			deleteQuietly(ItemIconExporter.resolve(dir, entry));
 			entries.add(entry);
 			if (i == 9) {
+				
 				// An unwritable destination in the middle of a batch must not prevent
 				// later cells or subsequent batches from saving successfully.
 				var badId = Identifier.parse("kubegroovy:icon_export_batch/write_failure");
@@ -255,6 +254,7 @@ public class ItemIconExportTests {
 			if (kind < IDS.size()) {
 				Path file = ItemIconExporter.resolve(dir, batchId(i));
 				assertPngWritten(file, batchId(i), 128, true);
+				
 				// Static item models must match their reference icon pixel for pixel,
 				// including chroma-keyed transparency, regardless of their grid cell.
 				try (var reference = NativeImage.read(readQuietly(ItemIconExporter.resolve(dir, IDS.get(kind))));
@@ -264,6 +264,7 @@ public class ItemIconExportTests {
 					throw new AssertionError("Failed comparing batch cell " + i, ex);
 				}
 			} else {
+				
 				// Fluid textures animate between captures; verify coverage and the
 				// custom stack tint rather than comparing different animation frames.
 				assertPngWritten(ItemIconExporter.fluidResolve(dir, batchId(i)), FLUID_IDS.get(kind - IDS.size()), 128, true);
@@ -470,8 +471,9 @@ public class ItemIconExportTests {
 		}
 	}
 
-	/// Best-effort cleanup so a failed export cannot wedge later holders with
-	/// a stuck screen. Never masks the failure: the DONE assert above still runs.
+	
+	/// Close a failed export screen so later holders can run; keep the earlier completion assertion responsible for
+	/// reporting the failure.
 	private static void closeLeftover() {
 		try {
 			var mc = Minecraft.getInstance();

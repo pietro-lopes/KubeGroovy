@@ -5,10 +5,10 @@ import dev.uncandango.kubegroovy.script.ScriptType;
 
 import java.lang.reflect.Modifier;
 
+
 /**
- * A small immutable description of a script binding.  Values themselves are
- * intentionally not retained: a binding can be a live Minecraft object and
- * must never be replayed or serialized by the typing generator.
+ * Retain binding names and types without live Minecraft values so typing generation cannot replay or serialize
+ * runtime objects.
  */
 public record TypingBinding(String name, String typeName, boolean classValue, boolean eventGroup, ScriptType scriptType) {
 	public TypingBinding {

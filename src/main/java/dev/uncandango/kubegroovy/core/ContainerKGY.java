@@ -65,7 +65,6 @@ public interface ContainerKGY extends InventoryKGY {
 
 				return ItemStack.EMPTY;
 			} else {
-				// copy the stack to not modify the original one
 				stack = stack.copy();
 				if (!simulate) {
 					var copy = stack.split(m);
@@ -84,7 +83,6 @@ public interface ContainerKGY extends InventoryKGY {
 
 			m = Math.min(stack.getMaxStackSize(), kgy$getSlotLimit(slot));
 			if (m < stack.getCount()) {
-				// copy the stack to not modify the original one
 				stack = stack.copy();
 				if (!simulate) {
 					this.kgy$self().setItem(slot, stack.split(m));

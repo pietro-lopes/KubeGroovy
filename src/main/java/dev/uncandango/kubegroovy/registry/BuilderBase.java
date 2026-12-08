@@ -44,9 +44,6 @@ public abstract class BuilderBase<T> implements Supplier<T> {
 		this.defaultTags = new HashSet<>();
 	}
 
-	/**
-	 * Returns the stable identifier assigned to this builder.
-	 */
 	public final Identifier getId() {
 		return id;
 	}
@@ -176,7 +173,6 @@ public abstract class BuilderBase<T> implements Supplier<T> {
 		return translationKey;
 	}
 
-	/// Language-generation hook available to script-defined builder subclasses.
 	public void generateLang(LangKubeEvent lang) {
 		if (displayName != null) {
 			lang.add(id.getNamespace(), getBuilderTranslationKey(), displayName.getString());

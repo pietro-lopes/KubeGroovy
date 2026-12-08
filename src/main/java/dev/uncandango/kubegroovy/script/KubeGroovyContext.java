@@ -38,14 +38,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/// Groovy script context: owns a GroovyShell + Binding with Minecraft coercions and class filtering.
 public class KubeGroovyContext extends Context {
 	public final KubeGroovyContextFactory kgyFactory;
-//	public final Scriptable topLevelScope;
 	public final Binding binding;
 	public final Map<String, Class<?>> autoImports = new HashMap<>();
 	public final GroovyScriptEngine engine;
-	//private @Nullable Map<String, Either<NativeJavaClass, Boolean>> javaClassCache;
 
 	public KubeGroovyContext(KubeGroovyContextFactory factory) {
 		super(factory);
@@ -74,6 +71,7 @@ public class KubeGroovyContext extends Context {
 
 		var parent = KubeGroovy.class.getClassLoader();
 
+		
 		// Publish a value-only snapshot. Typing generation consumes this snapshot
 		// and never replays plugin binding hooks.
 		Map<String, Object> mergedMap = new HashMap<>();
@@ -192,59 +190,8 @@ public class KubeGroovyContext extends Context {
 		return GroovyConversions.toJava(from, c);
 	}
 
-//	@Contract("null, false -> null; null, true -> fail")
-//	@NullUnmarked
-//	public NativeJavaClass loadJavaClass(@Nullable String name, boolean error) {
-//		if (name == null || name.equals("null") || name.isEmpty()) {
-//			if (error) {
-//				throw reportRuntimeError("Class name can't be empty!", this);
-//			} else {
-//				return null;
-//			}
-//		}
-//		if (javaClassCache == null) {
-//			javaClassCache = new HashMap<>();
-//		}
-//		var either = javaClassCache.get(name);
-//		if (either == null) {
-//			either = Either.right(false);
-//			if (!kgyFactory.manager.isClassAllowed(name)) {
-//				either = Either.right(true);
-//			} else {
-//				try {
-//					var clazz = Class.forName(name, false, KubeGroovy.class.getClassLoader());
-//					either = Either.left(new NativeJavaClass(this, clazz));
-//					getConsole().info("Loaded Java class '%s'".formatted(name));
-//				} catch (Exception ignored) {
-//				}
-//			}
-//			javaClassCache.put(name, either);
-//		}
-//		var l = either.left().orElse(null);
-//		if (l != null) {
-//			return l;
-//		} else if (error) {
-//			var found = either.right().orElse(false);
-//			throw reportRuntimeError((found ? "Failed to load Java class '%s': Class is not allowed by class filter!" : "Failed to load Java class '%s': Class could not be found!").formatted(name), this);
-//		} else {
-//			return null;
-//		}
-//	}
 
-//	@Override
-//	public Object classOf(Object from) {
-//		if (from instanceof Class<?> c) {
-//			return c;
-//		} else if (from instanceof NativeJavaClass c) {
-//			return c.getClassObject();
-//		} else {
-//			return loadJavaClass(String.valueOf(from), true).getClassObject();
-//		}
-//	}
 
-//	public Map<String, Either<NativeJavaClass, Boolean>> getJavaClassCache() {
-//		return javaClassCache == null ? Map.of() : Collections.unmodifiableMap(javaClassCache);
-//	}
 
 	@Override
 	public boolean isMapLike(Object from) {

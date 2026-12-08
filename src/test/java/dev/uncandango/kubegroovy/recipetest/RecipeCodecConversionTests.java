@@ -2,9 +2,13 @@ package dev.uncandango.kubegroovy.recipetest;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.uncandango.kubegroovy.recipe.component.RecipeCodecConversion;
+import dev.uncandango.kubegroovy.script.ScriptManager;
+import dev.uncandango.kubegroovy.script.annotations.HideFromGY;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -61,6 +65,25 @@ class RecipeCodecConversionTests {
 	private static final class GenericForeign extends GenericBase<String> {
 		private GenericForeign(String ingredient, int amount) { super(ingredient, amount); }
 	}
+	private static final class HiddenMembers {
+		private final String ingredient;
+		@HideFromGY private final int hiddenField;
+		private HiddenMembers(String ingredient, int amount) { this.ingredient = ingredient; this.hiddenField = amount; }
+		@HideFromGY private int hiddenMethod() { return hiddenField; }
+	}
+	private static final class HiddenConstructor {
+		private final String ingredient;
+		private final int amount;
+		@HideFromGY private HiddenConstructor(String ingredient, int amount) { this.ingredient = ingredient; this.amount = amount; }
+	}
+
+	@BeforeAll
+	static void policy() {
+		if (ScriptManager.getClassFilterIfInitialized() == null) {
+			ScriptManager.initializeClassFilter();
+		}
+	}
+
 	@Test
 	void aliasesRecordsAndPreservesForeignDefaultsAndValidation() {
 		var conversion = mapping(Foreign.class, Map.of("count", property("amount")), Optional.empty());
@@ -148,6 +171,23 @@ class RecipeCodecConversionTests {
 			assertEquals("apple", codec.encodeStart(JsonOps.INSTANCE, value).getOrThrow().getAsString());
 		}
 	}
+	@Test
+	void rejectsClassesAndMembersDeniedByTheClassFilter() {
+		var order = Optional.of(List.of("ingredient", "count"));
+		assertDenied(mapping(java.io.FileWriter.class, Map.of(), Optional.empty()).adapt(Parent.class, Codec.STRING), "Class not allowed");
+		assertDenied(mapping(Foreign.class, Map.of(), Optional.empty()).adapt(java.io.FileWriter.class, Codec.STRING), "Class not allowed");
+		assertDenied(mapping(HiddenMembers.class, Map.of("count", new RecipeCodecConversion.Property("hiddenField", RecipeCodecConversion.Access.FIELD)), order)
+			.adapt(Parent.class, Codec.STRING), "Property field not allowed");
+		assertDenied(mapping(HiddenMembers.class, Map.of("count", new RecipeCodecConversion.Property("hiddenMethod", RecipeCodecConversion.Access.METHOD)), order)
+			.adapt(Parent.class, Codec.STRING), "Property accessor not allowed");
+		assertDenied(mapping(HiddenConstructor.class, Map.of("count", property("amount")), order).adapt(Parent.class, Codec.STRING), "Constructor not allowed");
+	}
+
+	private static void assertDenied(DataResult<?> result, String message) {
+		var error = result.error().orElseThrow().message();
+		assertTrue(error.contains(message), error);
+	}
+
 	private static RecipeCodecConversion.Property property(String name) {
 		return new RecipeCodecConversion.Property(name, RecipeCodecConversion.Access.AUTO);
 	}

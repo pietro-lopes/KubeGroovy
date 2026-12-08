@@ -29,14 +29,9 @@ public class TestRuntimePlugin implements KubeGroovyPlugin {
 	public static final class TestSuggestionValue {
 	}
 
-	/// Test-only class-filter allowances so script fixtures can reference
-	/// wrapper targets the production deny-list otherwise blocks. The
-	/// production plugin policy is untouched; exact allows
-	/// take precedence over package denies, scoped to test runs.
-	/// `java.lang.Throwable` is needed because any try/catch in script
-	/// bytecode makes the JVM verifier load it via the script classloader,
-	/// and `java.lang.AssertionError` because native `assert` compiles to a
-	/// direct throw of it.
+	
+	/// Allow exact fixture types only in test runs. Throwable is needed for script catch bytecode and
+	/// AssertionError for native Groovy assertions.
 	@Override
 	public void registerClasses(ClassFilter filter) {
 		var probe = SandboxGameTests.Probe.class;

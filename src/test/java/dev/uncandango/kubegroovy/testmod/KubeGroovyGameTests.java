@@ -11,15 +11,15 @@ import net.neoforged.testframework.TestFramework;
 import net.neoforged.testframework.conf.FrameworkConfiguration;
 import org.jspecify.annotations.Nullable;
 
-/// Entry point for the {@code testmod} game-test mod. Stands up a NeoForge test framework that collects
-/// the mod's annotated tests and registers them on the mod bus. Loaded only by the headless
-/// {@code runGametest} ({@code gameTestServer}) run.
+
+/// Register the test mod's annotated holders with the NeoForge test framework in game-test runs.
 @Mod("testmod")
 public class KubeGroovyGameTests {
 	public static final String MOD_ID = "testmod";
 
 	private static volatile @Nullable TestFramework framework;
 
+	
 	/// The live test framework, for the test-control web API (`GET /api/test/results`).
 	/// Null until the mod constructs (and on runs without the test source set).
 	public static @Nullable TestFramework framework() {

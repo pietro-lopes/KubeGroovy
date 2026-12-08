@@ -4,12 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface EventExceptionHandler {
-	/// Handles an exception thrown by an event handler.
-	///
-	/// @param event     The event being posted
-	/// @param container The event handler container that threw the exception
-	/// @param ex        The exception that was thrown
-	/// @return `null` if the exception could be recovered from, otherwise the exception that should be rethrown
-	/// @implNote [EventExit] is handled by the container itself.
+	
+	/// Return null to recover from a handler failure, or return the exception to propagate. The handler container
+	/// processes EventExit separately.
 	@Nullable Throwable handle(KubeEvent event, EventHandlerContainer container, Throwable ex);
 }

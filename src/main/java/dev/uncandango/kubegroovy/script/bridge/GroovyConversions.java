@@ -29,14 +29,11 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.Function;
 
-/** Minimal Groovy coercion helpers used by bridge Context and new engine. */
 public final class GroovyConversions {
 
 	private GroovyConversions() {
 	}
 
-	/** Context currently associated with a Groovy callback, including callbacks
-	 * running on an event thread where the legacy Context thread-local is absent. */
 	public static Context getActiveContext() {
 		return Context.getCurrent();
 	}
@@ -51,14 +48,12 @@ public final class GroovyConversions {
 			return from;
 		}
 
-		// Groovy interpolated strings are GString, normalize to String early
 		if (from instanceof GString gs) {
 			from = gs.toString();
 		}
 		if (target.isInstance(from)) {
 			return from;
 		}
-		// CharSequence targets accept anything via toString (covers GString, StringBuilder, etc.)
 		if (target == CharSequence.class) {
 			return String.valueOf(from);
 		}
@@ -127,7 +122,6 @@ public final class GroovyConversions {
 				}
 				return Enum.valueOf((Class<Enum>) target, name.toUpperCase(Locale.ROOT));
 			}
-			// Functional interfaces from closures
 			if (target.isInterface() && from instanceof Closure<?> c) {
 				return toFunctionalInterface(c, target);
 			}
@@ -194,15 +188,9 @@ public final class GroovyConversions {
 		if (!type.isInterface() || type.getMethods().length == 0) {
 			return (T) target;
 		}
-		// Single-abstract-method proxy: call Closure/callable with args
 		return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, new InvocationHandler() {
 			@Override
 			public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-//				if (args != null) {
-//					for (Object argument : args) {
-//						KubeGroovyMetaClassCreationHandle.refreshIfNeeded(argument);
-//					}
-//				}
 				if (method.getDeclaringClass() == Object.class) {
 					return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> method.invoke(target, args));
 				}

@@ -42,6 +42,7 @@ public class CoverageGapTests {
 						.performPrefixedCommand(player.createCommandSourceStack(), "coverage_core_mutations");
 					assertFired(helper, "coverage.core.mutations");
 					assertVerified(helper, "coverage.core.mutations");
+					
 					// Read back before another tick can change motion, food, or equipment.
 					assertj(helper, () -> {
 						assertThat(player.getInventory().getSelectedSlot()).isEqualTo(2);

@@ -23,7 +23,7 @@ public abstract class DataComponentPatchBuilderMixin implements DataComponentAcc
 	private Reference2ObjectMap<DataComponentType<?>, Optional<?>> map;
 
 	@Shadow
-	@HideFromGY // replaced by kgy$set, which accepts a nullable value
+	@HideFromGY
 	public abstract <T> DataComponentPatch.Builder set(DataComponentType<T> component, T value);
 
 	@Override

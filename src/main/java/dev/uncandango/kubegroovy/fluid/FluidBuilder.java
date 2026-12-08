@@ -67,7 +67,8 @@ public class FluidBuilder extends BuilderBase<FlowingFluid> {
 		return super.displayName(name);
 	}
 
-	@SuppressWarnings("DataFlowIssue") // safe, neo hasn't marked nullable params as such
+	
+	@SuppressWarnings("DataFlowIssue") // NeoForge accepts null here although its parameter annotations do not declare it.
 	public Properties createProperties() {
 		if (properties == null) {
 			properties = new Properties(fluidType, this, flowingFluid);

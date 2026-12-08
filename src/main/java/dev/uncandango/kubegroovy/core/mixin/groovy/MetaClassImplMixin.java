@@ -122,6 +122,7 @@ public abstract class MetaClassImplMixin {
 			if (kgy$shouldWrap.computeIfAbsent(cm.getCachedMethod(), reflected -> kgy$shouldTypeWrap(reflected, theCachedClass.getTheClass()))) {
 				metaMethodIndex.addMetaMethod(GuardedMetaMethod.wrap(new TypeWrapperGeneratedMethod(cm, theCachedClass.getTheClass())), cacheIndex);
 				if (kgy$hasWrappedContainer(cm.getCachedMethod())) {
+					
 					// Groovy prefers the erased signature, so it must convert elements too.
 					metaMethodIndex.addMetaMethod(GuardedMetaMethod.wrap(new TypeWrapperGeneratedMethod(cm, theCachedClass.getTheClass(), true)), cacheIndex);
 					ci.cancel();
@@ -140,6 +141,7 @@ public abstract class MetaClassImplMixin {
 
 	@Inject(method = "replaceWithMOPCalls", at = @At("RETURN"))
 	private void kgy$guardMOPBridges(CachedMethod[] methods, CallbackInfo ci) {
+		
 		// Groovy replaces index entries with raw bridge methods after normal insertion.
 		for (var header : metaMethodIndex.indexMap.values()) {
 			for (var entry : header.values()) {
@@ -219,7 +221,6 @@ public abstract class MetaClassImplMixin {
 		this.constructors = candidates;
 	}
 
-	// ----------------- Helper methods ----------------
 
 	@Unique
 	private AliasGeneratedMethod kgy$aliasMethod(CachedMethod method, String name) {

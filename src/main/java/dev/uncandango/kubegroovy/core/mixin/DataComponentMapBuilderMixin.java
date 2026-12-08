@@ -20,7 +20,7 @@ public abstract class DataComponentMapBuilderMixin implements DataComponentAcces
 	private Reference2ObjectMap<DataComponentType<?>, Object> map;
 
 	@Shadow
-	@HideFromGY // replaced by kgy$set
+	@HideFromGY
 	public abstract <T> DataComponentMap.Builder set(DataComponentType<T> component, @Nullable T value);
 
 	@Override

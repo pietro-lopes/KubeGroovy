@@ -8,7 +8,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/// Factory producing KubeGroovyContext instances backed by GroovyShell.
 public class KubeGroovyContextFactory extends ContextFactory {
 	public final ScriptManager manager;
 	private final TypeWrappers typeWrappers = new TypeWrappers();

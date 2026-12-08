@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ReturnsSelf
-// Pillar blocks that can face any axis (XYZ).
 public class PillarBlockBuilder extends BlockBuilder {
 	private static final Identifier MODEL = Identifier.withDefaultNamespace("block/cube_column");
 

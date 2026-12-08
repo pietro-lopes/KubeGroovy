@@ -58,7 +58,6 @@ public class NotificationToast implements Toast {
 			this.height = 28;
 		}
 
-		//this.width = Math.max(160, 30 + Math.max(mc.font.width(component), component2 == null ? 0 : mc.font.width(component2));
 	}
 
 	@Override

@@ -27,7 +27,9 @@ public void registerClasses(ClassFilter filter) {
 Ordinary deny registrations have equivalent allow registrations. `allow` and `deny`
 match exact classes; `allowPackage` and `denyPackage` match package boundaries.
 The most specific package rule wins, with deny winning ties. Exact class allows
-can override package denies; exact class denies cannot be overridden. Member
+can override package denies; exact class denies cannot be overridden. A class deny
+also covers its nested classes (`Outer$Inner`), and allowing a nested class does
+not reopen it. Member
 denies and `@HideFromGY` win over member allows. Owner rules include inherited
 methods and concrete receiver subclasses. Return/parameter rules use assignable
 types. Registration closes before compilation; later mutations throw.
@@ -65,6 +67,25 @@ I/O, network APIs, process/JVM control, reflection, method handles, unsafe/nativ
 entrypoints, arbitrary executors, dynamic evaluation, and metaclass mutation.
 Minecraft's existing event loops and approved KubeGroovy helpers remain trusted.
 
+`net.minecraft.util.Util` and its nested classes remain blocked. Use the `Utils`
+binding for the selected data-only helpers: `getMillis`, `getNanos`,
+`getEpochMillis`, `getFilenameFormattedDateTime`, `localizedDateFormatter`,
+`makeDescriptionId`, `offsetByCodepoints`, `sanitizeName`, `describeError`,
+`make`, `mapValues`, `isSymmetrical`, `growByHalf`, `fixedSize` (lists),
+`getRandom`, `getRandomSafe`, `shuffle`, `shuffledCopy`, `copyAndAdd`, and
+`copyAndPut`. These wrappers operate on supplied values or read the clock;
+they do not expose filesystem operations, OS/process launching, executor handles,
+thread creation, debugger hooks, or global runtime controls. Existing `Utils`
+helpers, including `runAsync` and `supplyAsync`, keep their existing behavior.
+
+For example, replace `Util.makeDescriptionId('item', id)` with
+`Utils.makeDescriptionId('item', id)`. `Utils.make(value, initializer)` returns
+the initialized value; callback execution and returned values remain subject to
+the sandbox. `getMillis` and `getNanos` measure elapsed time; use
+`getEpochMillis` or `getSystemTime` for wall-clock timestamps. The filename
+formatter only produces text. `shuffledCopy` accepts ordinary lists as well as
+arrays, and leaves its input unchanged; `shuffle` mutates the supplied list.
+
 Scripts cannot access `javax.swing`, `java.awt`, `java.applet`, `javax.sound`, or
 `javax.imageio`, including their subpackages and runtime subtypes. These APIs can
 perform file or network I/O internally from string addresses (for example,
@@ -95,6 +116,22 @@ process APIs.
 `ai.onnxruntime`, and `com.euphoriapatches.shadow.com.google.gson`, including
 all subpackages, are sandbox denials.
 
+`oshi` (native commands and file reads), `it.unimi.dsi.fastutil.io` (file reads,
+writes, and deserialization), `org.apache.groovy.util` and `jdk.jshell`
+(compilation and execution outside the sandbox), `net.minecraft.data` (file
+writes), and `net.minecraft.client.multiplayer.resolver` (DNS lookups), including
+all subpackages, are sandbox denials. Other `fastutil` packages stay available.
+
+The network entry points `net.minecraft.util.HttpUtil`,
+`net.minecraft.network.Connection`,
+`net.minecraft.server.network.EventLoopGroupHolder`,
+`net.minecraft.server.packs.DownloadQueue`,
+`net.minecraft.client.multiplayer.ServerStatusPinger`,
+`net.minecraft.client.gui.screens.ConnectScreen`, and
+`net.minecraft.client.renderer.texture.SkinTextureDownloader` are exact class
+denials, as is `org.apache.logging.log4j.util.LoaderUtil`, which instantiates
+classes by name.
+
 Package-private static Java methods are blocked during metaclass indexing and
 guarded invocation, even when a plugin allows the member. Groovy's internal
 reflection cannot make these helpers available to scripts. Methods declared by
@@ -119,13 +156,20 @@ annotation arguments may contain enum values and class literals. Engine metadata
 handled separately. Runtime guards cover ordinary and invokedynamic invocation,
 dynamic names, aliases, coercions, constructors, properties, and fields.
 
+Helpers that resolve classes from strings follow the same policy: recipe
+`with_codec` references and conversions (their classes, codec fields, property
+readers, and constructors), enum class codecs, and coercions to `Class`.
+
 `File` and `Path` are confined values, with a small set of path operations.
 Raw file methods and Groovy file extensions are blocked. Use `JsonIO`, `NBTIO`,
 and other approved helpers for I/O. Relative paths resolve against `GAMEDIR`.
 Validation rejects traversal and existing symlink/junction escapes, including
-nonexistent descendants of linked directories. The `mods` directory and all its
-descendants are denied, including link aliases, to prevent scripts from planting
-mods that execute on the next launch. I/O helpers validate at their
+nonexistent descendants of linked directories. The root `mods`, `libraries`, and
+`versions` directories, all their descendants, and the root files
+`user_jvm_args.txt`, `run.sh`, and `run.bat` are denied for reads and writes,
+including link aliases, to prevent scripts from planting code that executes on the
+next launch. Names compare without case and ignore trailing dots and spaces, as
+Windows does. I/O helpers validate at their
 filesystem boundaries; filesystem races caused by external processes remain
 possible.
 

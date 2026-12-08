@@ -13,9 +13,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/// ### Example
-///
-/// `public static final EventHandler CLIENT\_RIGHT\_CLICKED = ItemEvents.GROUP.client("clientRightClicked", () -> ItemClickedEventGY.class).extra(ItemEvents.SUPPORTS\_ITEM);`
 public class EventHandler {
 	private static final TypeInfo EVENT_HANDLER_TYPE_INFO = TypeInfo.of(IEventHandler.class);
 
@@ -41,7 +38,6 @@ public class EventHandler {
 		this.exceptionHandler = null;
 	}
 
-	/// Allow event.cancel() to be called
 	@HideFromGY
 	public EventHandler hasResult(TypeInfo result) {
 		this.result = result;
@@ -73,12 +69,10 @@ public class EventHandler {
 		return handler;
 	}
 
-	/// Marks this event handler to require a target, usually needed for events related to registries
 	public <E> TargetedEventHandler<E> requiredTarget(EventTargetType<E> type) {
 		return requiredTarget(type, true);
 	}
 
-	/// Marks this event handler to support a target, usually needed for events related to registries
 	public <E> TargetedEventHandler<E> supportsTarget(EventTargetType<E> type) {
 		return requiredTarget(type, false);
 	}
@@ -152,7 +146,6 @@ public class EventHandler {
 		listen(type, extraId, handler);
 	}
 
-	/// @see EventHandler#post(ScriptTypeHolder, KubeEvent)
 	public EventResult post(KubeEvent event) {
 		if (scriptTypePredicate instanceof ScriptTypeHolder type) {
 			return postInternal(type, null, event);
@@ -161,13 +154,8 @@ public class EventHandler {
 		}
 	}
 
-	/// @return EventResult that can contain an object. What previously returned true on [KubeEvent#cancel(Context)] ()} now returns [EventResult#interruptFalse()]
-	/// @see KubeEvent#cancel(Context)
-	/// @see KubeEvent#success(Context)
-	/// @see KubeEvent#exit(Context)
-	/// @see KubeEvent#cancel(Context, Object)
-	/// @see KubeEvent#success(Context, Object)
-	/// @see KubeEvent#exit(Context, Object)
+	
+	/// Posting returns EventResult, including interruption and optional result data from script handlers.
 	public EventResult post(ScriptTypeHolder scriptType, KubeEvent event) {
 		return postInternal(scriptType, null, event);
 	}

@@ -15,11 +15,11 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Loads the real scripts into the IDE test runtime without executing LivePlugin registration. */
 abstract class LivePluginTestCase extends BasePlatformTestCase {
 	@Override
 	protected void setUp() throws Exception {
 		super.setUp();
+		
 		// Container inference needs java.util types. Use the fixture JVM's SDK, rather than source-tree mock JDK data.
 		Sdk sdk = JavaSdk.getInstance().createJdk("LivePlugin fixture JDK", System.getProperty("java.home"), false);
 		ApplicationManager.getApplication().runWriteAction(() ->

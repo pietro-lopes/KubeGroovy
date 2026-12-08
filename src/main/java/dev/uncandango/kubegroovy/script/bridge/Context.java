@@ -2,6 +2,7 @@ package dev.uncandango.kubegroovy.script.bridge;
 
 import dev.uncandango.kubegroovy.error.KubeRuntimeException;
 import dev.uncandango.kubegroovy.error.MissingContextException;
+import dev.uncandango.kubegroovy.script.ScriptManager;
 import dev.uncandango.kubegroovy.script.WithScriptContext;
 import dev.uncandango.kubegroovy.script.type.ArrayTypeInfo;
 import dev.uncandango.kubegroovy.script.type.TypeInfo;
@@ -26,8 +27,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Legacy-compat context base. The real engine is KubeGroovyContext which extends this.
- * Provides minimal Rhino-like conversion helpers backed by plain Java/Groovy coercion.
+ * Provide compatibility conversion helpers backed by Java/Groovy coercion; KubeGroovyContext supplies the script
+ * engine.
  */
 public class Context {
 	public static final StackWalker STACK_WALKER = StackWalker.getInstance(Set.of(StackWalker.Option.RETAIN_CLASS_REFERENCE));
@@ -83,14 +84,24 @@ public class Context {
 		if (CURRENT.isBound()) {
 			return CURRENT.get();
 		}
-		Optional<Class<?>> clazz = STACK_WALKER.walk(stream -> {
-			var groovyFram = stream.filter(frame -> {
-				return frame.getFileName() != null && (frame.getFileName().endsWith(".groovy") || frame.getFileName().endsWith(".gy"));
-			}).findFirst();
-			return groovyFram.map(StackWalker.StackFrame::getDeclaringClass);
-		});
-		if (clazz.isPresent()) {
-			return from(clazz.get());
+		return STACK_WALKER.walk(stream -> stream
+			.filter(frame -> frame.getFileName() != null && (frame.getFileName().endsWith(".groovy") || frame.getFileName().endsWith(".gy")))
+			.map(frame -> fromLoaders(frame.getDeclaringClass().getClassLoader()))
+			.filter(Objects::nonNull)
+			.findFirst()
+			.orElse(null));
+	}
+
+	/// Searches a loader chain without falling back to the stack, which would recurse for Groovy classes outside scripts.
+	@Nullable
+	private static Context fromLoaders(@Nullable ClassLoader loader) {
+		for (; loader != null; loader = loader.getParent()) {
+			if (loader instanceof WithScriptContext script) {
+				var cx = script.cx();
+				if (cx != null) {
+					return cx;
+				}
+			}
 		}
 		return null;
 	}
@@ -128,7 +139,6 @@ public class Context {
 		if (linep != null && linep.length > 0) {
 			linep[0] = -1;
 		}
-		// Best-effort: find first script frame
 		Optional<String> fileName = STACK_WALKER.walk(stream -> stream
 			.filter(frame -> Objects.nonNull(frame.getFileName()))
 			.filter(frame -> frame.getFileName().endsWith(".groovy") || frame.getFileName().endsWith(".gy"))
@@ -145,14 +155,6 @@ public class Context {
 				return packageName + frame.getFileName();
 			}));
 
-//		for (var el : Thread.currentThread().getStackTrace()) {
-//			if (el.getFileName() != null && el.getFileName().endsWith(".groovy")) {
-//				if (linep != null && linep.length > 0) {
-//					linep[0] = el.getLineNumber();
-//				}
-//				return el.getFileName();
-//			}
-//		}
 		return fileName.orElse(null);
 	}
 
@@ -197,27 +199,13 @@ public class Context {
 		if (target instanceof ArrayTypeInfo) {
 			var arrayType = target.componentType();
 			{
-				// Convert a single value to an array
 				Object result = arrayType.newArray(1);
 				Array.set(result, 0, gyToJava(from, arrayType));
 				return result;
 			}
 		}
 
-//
-//		if (target.asClass().isInterface()){
-//			if (target.asClass().isAssignableFrom(from.getClass())) {
-//				return from;
-//			}
-//		}
-//
-//		var typeWrapper = factory.getTypeWrappers().getWrapperFactory(from, target);
-//
-//		if (typeWrapper != null) {
-//			return typeWrapper.wrap(this, from, target);
-//		}
 
-		//return GroovyConversions.toJava(from, target == null ? Object.class : target.asClass());
 		return internalGyToJavaLast(from, target);
 	}
 
@@ -255,7 +243,6 @@ public class Context {
 			if (c == Object.class || c.isInstance(from)) {
 				return true;
 			}
-			// Best-effort: allow strings/numbers/maps/lists to convert
 			return from instanceof CharSequence || from instanceof Number || from instanceof Boolean
 				|| from instanceof Map || from instanceof List || from instanceof Iterable;
 		} catch (Exception e) {
@@ -295,62 +282,6 @@ public class Context {
 
 	public Object listOf(@Nullable Object from, TypeInfo target) {
 		return arrayValueProviderOf(from).createList(target);
-		//		if (from instanceof Object[] arr) {
-//			if (target == null) {
-//				return from;
-//			}
-//
-//			if (arr.length == 0) {
-//				return new ArrayList<>(0);
-//			} else {
-//				int len = arr.length;
-//				var list = new ArrayList<>(0);
-//
-//				for (Object o : arr) {
-//					try {
-//						list.add(this.gyToJava(o, target));
-//					} catch (KubeRuntimeException ee) {
-//						return this.reportConversionError(arr, target);
-//					}
-//				}
-//
-//				return list;
-//			}
-//
-//		} else if (from != null && from.getClass().isArray()) {
-//			if (target == null) {
-//				return from;
-//			}
-//
-//			int len = Array.getLength(from);
-//			if (len == 0) {
-//				return new ArrayList<>(0);
-//			}
-//
-//			var list = new ArrayList<>();
-//			for (int i = 0; i < len; i++) {
-//				try {
-//					list.add(this.gyToJava(Array.get(from, i), target));
-//				} catch (KubeRuntimeException ee) {
-//					return this.reportConversionError(from, target);
-//				}
-//			}
-//
-//			return list;
-//		}
-//
-//		if (from instanceof Iterable<?> iterable) {
-//			var list = new ArrayList<>();
-//			iterable.forEach(element -> {
-//				list.add(this.gyToJava(element, target));
-//			});
-//
-//			return list;
-//		}
-//
-//		if (from == null) return from;
-//
-//		return this.reportConversionError(from, target);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -390,30 +321,16 @@ public class Context {
 	}
 
 	public Object evaluateString(String source, String location, int line, Object security) {
-		// Overridden by KubeGroovyContext with real GroovyShell. Base is noop.
+		
+		// The compatibility base does not evaluate scripts; KubeGroovyContext provides Groovy evaluation.
 		return null;
 	}
 
-//	public void addToScope(Scriptable scope, String name, Object value) {
-//		if (scope instanceof ScriptableObject so) {
-//			so.put(name, value);
-//		} else if (scope instanceof Map<?, ?>) {
-//			@SuppressWarnings("unchecked")
-//			var m = (Map<String, Object>) scope;
-//			m.put(name, value);
-//		}
-//	}
 
-//	public Scriptable initStandardObjects() {
-//		return new ScriptableObject();
-//	}
 
 	public void setApplicationClassLoader(ClassLoader cl) {
 	}
 
-//	public Scriptable wrapAsJavaObject(Object javaObject, TypeInfo target) {
-//
-//	}
 
 	public int internalConversionWeightLast(Object fromObj, TypeInfo target) {
 		return 0;
@@ -425,7 +342,6 @@ public class Context {
 		}
 
 		return reportConversionError(from, target);
-		//return GroovyConversions.toJava(from, target == null ? Object.class : target.asClass());
 	}
 
 	public ArrayValueProvider arrayValueProviderOf(Object value) {
@@ -447,50 +363,20 @@ public class Context {
 		if (from instanceof Class<?> c) {
 			return c;
 		}
+		Class<?> type;
 		try {
-			return Class.forName(String.valueOf(from));
+			type = Class.forName(String.valueOf(from), false, Context.class.getClassLoader());
 		} catch (Exception e) {
 			throw reportRuntimeError("Class not found: " + from, this);
 		}
+		if (!ScriptManager.getClassFilter().isAllowed(type)) {
+			throw reportRuntimeError("Class not allowed by class filter: " + from, this);
+		}
+		return type;
 	}
 
 	public Object setOf(@Nullable Object from, TypeInfo target) {
 		return arrayValueProviderOf(from).createSet(target);
-//		if (from instanceof Set<?> set) {
-//			return set;
-//		}
-//
-//		if (from instanceof List<?> list) {
-//			var set = new LinkedHashSet<>(list.size());
-//
-//			for (var o : list) {
-//				set.add(gyToJava(o, target));
-//			}
-//
-//			return set;
-//		}
-//
-//		if (from instanceof Object[] objArray) {
-//			var set = new LinkedHashSet<>(objArray.length);
-//
-//			for (var o : objArray) {
-//				set.add(gyToJava(o, target));
-//			}
-//
-//			return set;
-//		}
-//
-//		if (from instanceof Collection<?> collection) {
-//			var set = new LinkedHashSet<>(collection.size());
-//
-//			for (var o : collection) {
-//				set.add(gyToJava(o, target));
-//			}
-//
-//			return set;
-//		}
-//		if (from == null) return from;
-//		return this.reportConversionError(from, target);
 	}
 
 	public Object arrayOf(@Nullable Object from, TypeInfo target) {
@@ -503,70 +389,6 @@ public class Context {
 		}
 
 		return arrayValueProviderOf(from).createArray(target);
-//		if (from instanceof Object[] arr) {
-//			if (target == null) {
-//				return from;
-//			}
-//
-//			if (arr.length == 0) {
-//				return target.newArray(0);
-//			} else {
-//				int len = arr.length;
-//				var array = target.newArray(len);
-//
-//				for (int i = 0; i < len; i++) {
-//					try {
-//						Array.set(array, i, this.gyToJava(arr[i], target));
-//					} catch (KubeRuntimeException ee) {
-//						return this.reportConversionError(arr, target);
-//					}
-//				}
-//
-//				return array;
-//			}
-//
-//		} else if (from != null && from.getClass().isArray()) {
-//			if (target == null) {
-//				return from;
-//			}
-//
-//			int len = Array.getLength(from);
-//			if (len == 0) {
-//				return target.newArray(0);
-//			}
-//
-//			var array = target.newArray(len);
-//			for (int i = 0; i < len; i++) {
-//				try {
-//					Array.set(array, i, this.gyToJava(Array.get(from, i), target));
-//				} catch (KubeRuntimeException ee) {
-//					return this.reportConversionError(from, target);
-//				}
-//			}
-//
-//			return array;
-//		}
-//
-//		if (from instanceof Iterable<?> iterable) {
-//			var list = new ArrayList<>();
-//			iterable.forEach(list::add);
-//			var len = list.size();
-//			var array = target.newArray(len);
-//			if (len == 0) {
-//				return array;
-//			}
-//			for (int i = 0; i < len; i++) {
-//				try {
-//					Array.set(array, i, this.gyToJava(list.get(i), target));
-//				} catch (KubeRuntimeException ee) {
-//					return this.reportConversionError(iterable, target);
-//				}
-//			}
-//			return array;
-//		}
-//
-//		if (from == null) return from;
-//		return this.reportConversionError(from, target);
 	}
 
 	public Object toString(Object o) {

@@ -2,8 +2,6 @@ package dev.uncandango.kubegroovy.script;
 
 import java.util.concurrent.TimeUnit;
 
-/// Daemon thread started mod initialization that handles non-blocking
-/// logging and file writes from [ConsoleGY].
 public class KubeGroovyBackgroundThread extends Thread {
 	private static volatile boolean running = true;
 

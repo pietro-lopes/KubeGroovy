@@ -6,7 +6,6 @@ import dev.uncandango.kubegroovy.script.bridge.Context;
 import groovy.lang.Script;
 import org.jspecify.annotations.Nullable;
 
-/** Base class for all KubeGroovy scripts. Exposes console/binding helpers. */
 public abstract class KubeGroovyScript extends Script implements WithScriptContext {
 	private final Context context = Context.getCurrent();
 

@@ -27,6 +27,7 @@ import java.util.Objects;
 @Mixin(ItemStack.class)
 @RemapPrefixForGY("kgy$")
 public abstract class ItemStackMixin implements ItemStackKGY {
+	
 	// A concrete implementation also supplies the covariant bridge used by
 	// MutableDataComponentHolder, whose injected defaults otherwise conflict.
 	@Override
@@ -51,11 +52,6 @@ public abstract class ItemStackMixin implements ItemStackKGY {
 	@HideFromGY
 	public abstract Holder<Item> typeHolder();
 
-	// Moved to ExtraCodecsMixin which should now intercept globally
-	/*@ModifyConstant(method = "lambda$static$3", constant = @Constant(intValue = 99))
-	private static int kgy$maxSlotSize(int original) {
-		return CommonProperties.get().getMaxSlotSize(original);
-	}*/
 
 	@Override
 	public void kgy$resetComponents() {

@@ -6,7 +6,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Legacy compat: remaps prefix for scripts. Currently no-op. */
+
+/**
+ * Provide prefix-based script aliases for annotated interfaces through the Groovy dispatch bridge.
+ */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.FIELD, ElementType.TYPE})

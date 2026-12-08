@@ -29,16 +29,6 @@ public class DumpCommands {
 
 		var output = KubeGroovyPaths.LOCAL.resolve("event_groups");
 
-		// create a folder for each event group,
-		// and a markdown file for each event handler in that group
-		// the markdown file should contain:
-		// - the event handler name (i.e. ServerEvents.recipes)
-		// - the valid script types for that event
-		// - a link to the event class on GitHub
-		//   (base link is https://github.com/KubeJS-Mods/KubeJS/tree/1902/common/src/main/java/{package}/{class_name}.java,
-		//   but we need to replace the package dots with slashes)
-		// - a table of all (public, non-transient) fields and (public) methods in the event and their parameters
-		// - a space for an example script
 		for (var entry : groups.entrySet()) {
 			var groupName = entry.getKey();
 			var group = entry.getValue();
@@ -95,10 +85,7 @@ public class DumpCommands {
 					builder.append("\n\n");
 				}
 
-				//var scriptManager = source.getServer().getServerResources().managers().kgy$getServerScriptManager();
-				//var cx = (KubeGroovyContext) scriptManager.contextFactory.enter();
 
-				// Groovy port: use plain Java reflection instead of Rhino class storage
 				var hasDocumentedMembers = false;
 				var documentedMembers = new StringBuilder("### Documented members:\n\n");
 

@@ -6,7 +6,8 @@ import net.minecraft.resources.Identifier;
 
 import java.util.function.UnaryOperator;
 
-/// Exists to indicate that a Identifier would use KubeGroovy: namespace by default when written as plain string. Should only be used as an argument in registry methods
+
+/// Treat unqualified registry argument strings as kubegroovy identifiers rather than minecraft identifiers.
 public record KubeIdentifier(Identifier wrapped) {
 	public static final Codec<KubeIdentifier> CODEC = KubeGroovyCodecs.KubeGroovy_ID.xmap(KubeIdentifier::new, KubeIdentifier::wrapped);
 

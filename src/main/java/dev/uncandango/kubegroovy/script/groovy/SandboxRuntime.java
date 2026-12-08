@@ -21,6 +21,7 @@ import java.util.Set;
 
 import static dev.uncandango.kubegroovy.script.bridge.Context.CURRENT;
 
+
 /// Compiler-generated entrypoints. Script source cannot import or call this class.
 public final class SandboxRuntime {
 	private SandboxRuntime() {}
@@ -89,6 +90,7 @@ public final class SandboxRuntime {
 		return name;
 	}
 
+	
 	/// Groovy calls these internally to implement ordinary properties and DSL dispatch.
 	/// Explicit source calls are rejected by the AST and dynamic-name guards.
 	public static boolean plumbing(MetaMethod method) {
@@ -96,8 +98,6 @@ public final class SandboxRuntime {
 			&& Set.of("getMetaClass", "setMetaClass", "getProperty", "setProperty", "invokeMethod").contains(method.getName());
 	}
 
-	/// Declared fields by name across the hierarchy, nearest declaration first (matches the old getDeclaredField walk
-	/// without throwing NoSuchFieldException per miss).
 	private static final ClassValue<Map<String, Field>> FIELDS = new ClassValue<>() {
 		@Override
 		protected Map<String, Field> computeValue(Class<?> type) {

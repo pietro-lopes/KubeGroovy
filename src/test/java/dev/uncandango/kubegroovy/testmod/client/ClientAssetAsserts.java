@@ -17,17 +17,8 @@ import java.nio.charset.StandardCharsets;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Java-side effect assertions for the client asset fixtures
-/// (`client_coverage_assets.groovy`, `client_coverage_events.groovy` lang
-/// handlers, `client_coverage_startup.groovy` registries). Instead of trusting
-/// script markers alone, these read back the generated packs, registries, and
-/// the mounted resource manager.
-///
-/// Client-only: isolated in its own class so the dedicated server never loads
-/// client classes (same reason as
-/// [dev.uncandango.kubegroovy.testmod.web.TestClientStatus]). Only called from
-/// `side = CLIENT` holders in [ClientCoverageTests], which never execute on a
-/// dedicated server.
+/// Read generated packs, registries and mounted resources to verify client fixture effects. Isolate client classes
+/// so dedicated-server holders never load them.
 public final class ClientAssetAsserts {
 	private ClientAssetAsserts() {
 	}

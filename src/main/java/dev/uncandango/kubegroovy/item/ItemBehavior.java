@@ -55,9 +55,6 @@ public class ItemBehavior {
 	@Nullable
 	public transient Consumer<FoodEatenKubeEvent> foodEaten;
 
-	// IItemExtension methods
-	// @Nullable // This is somehow bugged
-	// public transient BiPredicate<ItemStack, Player> onDroppedByPlayer;
 	@Nullable
 	public transient Predicate<ItemStack> isPiglinCurrency;
 	@Nullable

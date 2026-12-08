@@ -123,17 +123,6 @@ public class RecordTypeInfo extends ClassTypeInfo implements TypeWrapperFactory<
 
 	private Object createInstance0(Context cx, Object original, Object[] args) {
 		throw new NotImplementedException();
-//		var constructor = cx.factory.getRecordConstructor(asClass());
-//
-//		if (constructor == null) {
-//			throw Context.reportRuntimeError("Unable to find record '" + asClass().getName() + "' constructor", cx);
-//		}
-//
-//		try {
-//			return constructor.invokeWithArguments(args);
-//		} catch (Throwable ex) {
-//			throw Context.throwAsScriptRuntimeEx(ex, cx);
-//		}
 	}
 
 	public Object createInstance(Map<?, ?> map) {
@@ -185,20 +174,10 @@ public class RecordTypeInfo extends ClassTypeInfo implements TypeWrapperFactory<
 		if (asClass().isInstance(from)) {
 			return from;
 		}
-//		else if (from instanceof NativeJavaList) {
-//			var arr = (Object[]) cx.arrayOf(from, TypeInfo.NONE);
-//			return createInstance(cx, arr);
-//		}
 		else if (from instanceof Map<?, ?>) {
 			var map = (Map) cx.mapOf(from, TypeInfo.STRING, TypeInfo.NONE);
 			return createInstance(map);
 		}
-//		else if (from instanceof Callable) {
-//			var map = new HashMap<String, Object>(2);
-//			var consumer = (Consumer<Map<String, ?>>) cx.gyToJava(from, CONSUMER_TYPE_INFO);
-//			consumer.accept(map);
-//			return createInstance(cx, map);
-//		}
 		else {
 			return cx.reportConversionError(from, target);
 		}

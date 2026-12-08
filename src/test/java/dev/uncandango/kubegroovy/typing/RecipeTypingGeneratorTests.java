@@ -27,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecipeTypingGeneratorTests {
 	private RecipeSchemaStorage storage() {
-		// Snapshotting needs only registrations, never a server manager or registry access.
 		return new RecipeSchemaStorage(null);
 	}
 

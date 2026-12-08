@@ -105,7 +105,6 @@ public class TypeWrapperGeneratedMethod extends GeneratedMetaMethod {
 			try {
 				lookup = MethodHandles.privateLookupIn(clazz, lookup);
 			} catch (IllegalAccessException ignore) {
-				//lookup = MethodHandles.lookup();
 			}
 			if (Modifier.isStatic(method.getModifiers())) {
 				return MethodHandles.dropArguments(lookup.unreflect(method), 0, Object.class);

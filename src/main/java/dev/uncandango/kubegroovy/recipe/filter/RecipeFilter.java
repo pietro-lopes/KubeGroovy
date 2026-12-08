@@ -80,9 +80,6 @@ public interface RecipeFilter extends Predicate<RecipeMatchContext> {
 
 		var map = cx.optionalMapOf(list.getFirst());
 
-//		if (map == null || map.isEmpty()) {
-//			return ConstantFilter.TRUE;
-//		}
 
 		var predicate = new AndFilter();
 

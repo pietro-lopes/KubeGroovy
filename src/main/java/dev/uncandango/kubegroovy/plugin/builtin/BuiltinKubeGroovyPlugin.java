@@ -472,6 +472,7 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 		"endsWith", "equals", "hashCode", "compareTo", "iterator", "of", "relativize"
 	);
 
+	
 	/// Denied as packages (with subpackages) and as exact class names.
 	private static final List<String> SANDBOX_PACKAGES = List.of(
 		"java.net", "javax.net", "java.rmi", "javax.naming", "java.sql", "javax.sql", "javax.script", "javax.management",
@@ -482,6 +483,8 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 		"dev.latvian.apps.tinyserver", "com.mojang.realmsclient", "org.lwjgl", "org.apache.commons.io",
 		"org.apache.commons.exec", "org.apache.commons.lang3.reflect", "org.apache.http", "okhttp3", "com.google.common.io", "org.objectweb.asm",
 		"org.spongepowered.asm", "scala.sys", "scala.io", "dev.langchain4j", "opennlp.tools", "me.lucko.spark",
+		"oshi", "it.unimi.dsi.fastutil.io", "org.apache.groovy.util", "jdk.jshell", "net.minecraft.data",
+		"net.minecraft.client.multiplayer.resolver",
 		"com.typesafe", "com.moandjiezana", "ai.onnxruntime", "com.euphoriapatches.shadow.com.google.gson", "groovy.ui",
 		"groovy.grape", "groovy.sql", "groovy.text", "groovy.ant", "groovy.util.AntBuilder", "groovy.util.ConfigSlurper",
 		"groovy.util.FileTreeBuilder", "org.codehaus.groovy.control", "org.codehaus.groovy.ast",
@@ -495,7 +498,10 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 		"org.apache.groovy.nio.extensions.NioExtensions"
 	);
 	private static final Set<String> SANDBOX_CLASSES = Set.of(
-		"net.minecraft.util.Util",
+		"net.minecraft.util.Util", "net.minecraft.util.HttpUtil", "net.minecraft.network.Connection",
+		"net.minecraft.server.network.EventLoopGroupHolder", "net.minecraft.server.packs.DownloadQueue",
+		"net.minecraft.client.multiplayer.ServerStatusPinger", "net.minecraft.client.gui.screens.ConnectScreen",
+		"net.minecraft.client.renderer.texture.SkinTextureDownloader", "org.apache.logging.log4j.util.LoaderUtil",
 		"org.apache.commons.lang3.SerializationUtils",
 		"java.lang.System", "java.lang.Runtime", "java.lang.Process", "java.lang.ProcessBuilder",
 		"java.lang.ProcessHandle", "java.lang.ProcessHandle$Info", "java.lang.ClassLoader", "java.lang.Thread",
@@ -781,8 +787,6 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 		registry.register(NumberProvider.class, MiscWrappers::wrapNumberProvider, false);
 		registry.registerEnumFromStringCodec(LootContext.EntityTarget.class, LootContext.EntityTarget.CODEC);
 
-		// No equivalent
-		//registry.registerEnumFromStringCodec(CopyNameFunction.NameSource.class, CopyNameFunction.NameSource.CODEC);
 
 		// FIXME registry.register(Enchantment.Cost.class, EnchantmentBuilder::wrapCost);
 
@@ -845,9 +849,8 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 			new CustomModelData(List.of(), List.of(), List.of(), List.of(i)),
 			true
 		);
-		// LockCode lost its String constructor in 1.21.2 (now wraps a vanilla item
-		// predicate), so interpret the input as an item id instead of delegating
-		// to a constructor that no longer exists.
+		// Interpret lock strings as item identifiers because LockCode wraps an item predicate rather than a
+		// string.
 		registry.registerAlias(LockCode.class, net.minecraft.advancements.criterion.ItemPredicate.class, LockCode::new, false);
 		registry.registerAlias(BlockItemStateProperties.class, TypeInfo.RAW_MAP.withParams(TypeInfo.STRING, TypeInfo.STRING), BlockItemStateProperties::new, false);
 
@@ -1040,20 +1043,6 @@ public class BuiltinKubeGroovyPlugin implements KubeGroovyPlugin {
 			return c;
 		});
 
-		/*
-		registry.register(List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION), (registries, stack) -> {
-			var potions = stack.get(DataComponents.POTION_CONTENTS);
-
-			if (potions == null || potions.potion().isEmpty()) {
-				return null;
-			}
-
-			var c = Component.empty();
-			c.append(stack.getHoverName());
-			// c.append(Potion.getName(potions.potion().get(), potions.));
-			return c;
-		});
-		 */
 
 		for (var item : BuiltInRegistries.ITEM) {
 			var song = item.components().get(DataComponents.JUKEBOX_PLAYABLE);

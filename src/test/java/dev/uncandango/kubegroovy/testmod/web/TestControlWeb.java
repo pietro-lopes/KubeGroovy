@@ -21,17 +21,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
-/// Test-only HTTP control plane for driving client (and server) game tests from the
-/// local web server. Read endpoints are public, mutating endpoints require auth – see
-/// [dev.uncandango.kubegroovy.testmod.TestRuntimePlugin].
-///
-/// Flow: launch `runGametestClient` (auto-joins `Test World` via quick-play), then
-/// - `POST /api/test/command` with body `test run testmod:*` to start the suite on the
-///   integrated server,
-/// - poll `GET /api/test/markers` until the markers you care about appear,
-/// - `POST /api/test/clear` to reset between runs.
-///
-/// Only loaded from `src/test`, so production jars never expose these endpoints.
+
+/// Expose test-only read endpoints publicly and require authentication for mutations. Launch the game-test client,
+/// run testmod holders through the command endpoint, and poll results/markers.
 public class TestControlWeb {
 	public static void registerAPIs(LocalWebServerAPIRegistry registry) {
 		registry.register(KubeGroovy.id("test_control"), 1);
@@ -134,9 +126,9 @@ public class TestControlWeb {
 		}
 	}
 
-	/// Framework verdict for the last (or running) `test run` invocation: per-holder
-	/// result plus passed/failed/pending counts. `{present: false}` when the testmod
-	/// framework isn't loaded, so callers can tell "no suite" apart from "suite green".
+	
+	/// Report per-holder verdicts and counts, using present=false when no framework is loaded so an absent suite
+	/// cannot appear successful.
 	private static HTTPResponse getResults(KGYHTTPRequest req) {
 		return HTTPResponse.ok().content(JsonContent.any(TestControlWeb::snapshotResults));
 	}
@@ -232,8 +224,6 @@ public class TestControlWeb {
 		}));
 	}
 
-	/// Runs {@code command} as the server console. Returns 0 on success,
-	/// or -1 when no server (title screen / not joined yet) is available.
 	static int runCommandBlocking(String command) {
 		var server = ServerLifecycleHooks.getCurrentServer();
 		if (server == null) {
@@ -288,11 +278,9 @@ public class TestControlWeb {
 		}));
 	}
 
-	/// Sets every (or the targeted) player's game mode. Body is the mode name
-	/// (`survival`, `creative`, `adventure`, `spectator`, also accepted as `0`-`3`);
-	/// `?target=` picks one player by name, otherwise all online players change.
-	/// Useful before a suite run so the real player can't die into global script
-	/// handlers (e.g. `spectator` for a clean `test run testmod:*`).
+	
+	/// Set spectator mode before running holders when the real player must not trigger global death handlers;
+	/// optionally target one player.
 	private static HTTPResponse postGamemode(KGYHTTPRequest req) {
 		var mode = parseGameMode(readBody(req));
 		if (mode == null) {
@@ -325,7 +313,6 @@ public class TestControlWeb {
 		}));
 	}
 
-	/// Null when no server is available (title screen / not joined yet).
 	static List<String> applyGameMode(GameType mode, String target) {
 		var server = ServerLifecycleHooks.getCurrentServer();
 		if (server == null) {
@@ -368,8 +355,6 @@ public class TestControlWeb {
 		return updated;
 	}
 
-	/// Parses a game mode full name (`survival`, `creative`, `adventure`, `spectator`,
-	/// case-insensitive) or vanilla id (`0`-`3`). Null when unrecognized.
 	static GameType parseGameMode(String raw) {
 		if (raw == null) {
 			return null;
@@ -393,9 +378,8 @@ public class TestControlWeb {
 		}
 	}
 
-	/// Schedules a graceful shutdown shortly after responding, so the `{ok: true}`
-	/// reply always flushes: stops the Minecraft client when present, otherwise halts
-	/// the dedicated server. Lets an external harness close `runGametestClient` when done.
+	
+	/// Delay shutdown until the HTTP response can flush, then stop the client or halt the dedicated server.
 	private static HTTPResponse postStop(KGYHTTPRequest req) {
 		boolean client = FMLEnvironment.getDist().isClient();
 		var stopper = new Thread(() -> {
@@ -438,7 +422,6 @@ public class TestControlWeb {
 		}
 	}
 
-	/// Normalizes a posted command: trims, drops one leading slash (`/test ...` -> `test ...`).
 	static String stripCommand(String raw) {
 		if (raw == null) {
 			return "";
@@ -450,8 +433,6 @@ public class TestControlWeb {
 		return command;
 	}
 
-	/// Parses posted marker ids. Accepts a JSON array (`["a.b", "c.d"]`) or a
-	/// comma/whitespace/semicolon-separated list. Never returns null.
 	static List<String> parseIds(String body) {
 		var ids = new ArrayList<String>();
 		if (body == null || body.isBlank()) {

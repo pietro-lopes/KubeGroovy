@@ -117,7 +117,6 @@ public class CustomObjectRecipeComponent implements RecipeComponent<List<CustomO
 	public List<CustomObjectRecipeComponent.Value> wrap(RecipeScriptContext rcx, @Nullable Object from) {
 		var cx = rcx.cx();
 
-		// already wrapped
 		var wrapped = cx.optionalListOf(from, TypeInfo.of(Value.class));
 		if (wrapped != null) {
 			return Cast.to(wrapped);

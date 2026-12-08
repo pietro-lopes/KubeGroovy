@@ -7,7 +7,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Minimal legacy-compat factory base. Real engine overrides createContext. */
 public class ContextFactory {
 	private final Map<Class<?>, Object[]> defaultRecordProperties = new IdentityHashMap<>();
 

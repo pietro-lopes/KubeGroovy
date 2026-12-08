@@ -38,7 +38,6 @@ public record EitherRecipeComponent<H, L>(RecipeComponent<H> left, RecipeCompone
 	@Override
 	public Either<H, L> wrap(RecipeScriptContext cx, @Nullable Object from) {
 		if (left.hasPriority(cx, from)) {
-			// if left has priority, only try to read left
 			var value = left.wrap(cx, from);
 
 			if (left.allowEmpty() || !left.isEmpty(value)) {
@@ -47,7 +46,6 @@ public record EitherRecipeComponent<H, L>(RecipeComponent<H> left, RecipeCompone
 		}
 
 		if (right.hasPriority(cx, from)) {
-			// if right has priority, only try to read right
 			var value = right.wrap(cx, from);
 
 			if (right.allowEmpty() || !right.isEmpty(value)) {
@@ -58,7 +56,6 @@ public record EitherRecipeComponent<H, L>(RecipeComponent<H> left, RecipeCompone
 		Exception ex1 = null;
 
 		try {
-			// If neither has priority, try to read left, if it fails, fallback to right
 			var value = left.wrap(cx, from);
 
 			if (left.allowEmpty() || !left.isEmpty(value)) {
@@ -73,7 +70,6 @@ public record EitherRecipeComponent<H, L>(RecipeComponent<H> left, RecipeCompone
 			var value = right.wrap(cx, from);
 
 			if (right.allowEmpty() || !right.isEmpty(value)) {
-				// right.validate(cx, value);
 				return Either.right(value);
 			}
 		} catch (Exception ex) {

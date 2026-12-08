@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-// string | number
 public record JSOrTypeInfo(List<TypeInfo> types) implements TypeInfo {
 	@Override
 	public Class<?> asClass() {

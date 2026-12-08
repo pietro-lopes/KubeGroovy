@@ -60,7 +60,6 @@ public record FluidIngredientComponent(ResourceKey<RecipeComponentType<?>> type,
 
 	@Override
 	public String toString(OpsContainer ops, FluidIngredient value) {
-		// Better toString?
 		return value.toString();
 	}
 }

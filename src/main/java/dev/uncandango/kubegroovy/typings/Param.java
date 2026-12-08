@@ -5,14 +5,13 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/// Used in [Info] to document method params, dependent on order they're added in
+
+/// Match parameter documentation to method parameters by declaration order unless a name override is supplied.
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({})
 public @interface Param {
-	/// Override param name
 	String name() default "";
 
-	/// Parameter description
 	String value() default "";
 }

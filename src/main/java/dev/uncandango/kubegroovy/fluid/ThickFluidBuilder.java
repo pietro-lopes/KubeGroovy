@@ -21,6 +21,5 @@ public class ThickFluidBuilder extends FluidBuilder {
 		fluidType.viscosity(6000);
 		slopeFindDistance(2);
 		tickRate(20);
-		// fluidType.motionScale(0.0023D);
 	}
 }

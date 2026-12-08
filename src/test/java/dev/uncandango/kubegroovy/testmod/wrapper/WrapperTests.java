@@ -9,7 +9,6 @@ import net.neoforged.testframework.gametest.GameTest;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertFired;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 
-/// Category 2. Verifies explicit Groovy casts in the `wrapper_checks.groovy` fixture.
 @ForEachTest(groups = "kubegroovy.wrapper")
 public class WrapperTests {
 	private static final String[] IDS = {

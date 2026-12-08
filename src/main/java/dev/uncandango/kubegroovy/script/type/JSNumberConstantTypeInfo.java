@@ -3,7 +3,6 @@ package dev.uncandango.kubegroovy.script.type;
 import java.util.Collection;
 import java.util.Set;
 
-// 10, -402.01
 public record JSNumberConstantTypeInfo(Number number) implements TypeInfo {
 	@Override
 	public Class<?> asClass() {

@@ -6,7 +6,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Legacy compat: marks members hidden from scripts. No-op for Groovy (sandbox controls visibility). */
+
+/**
+ * Hide annotated types and members from scripts through ClassFilter and the Groovy dispatch bridge.
+ */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.FIELD, ElementType.TYPE, ElementType.CONSTRUCTOR})

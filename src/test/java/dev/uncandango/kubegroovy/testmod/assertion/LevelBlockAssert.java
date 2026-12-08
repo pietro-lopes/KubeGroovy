@@ -4,8 +4,6 @@ import dev.uncandango.kubegroovy.level.LevelBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.assertj.core.api.AbstractAssert;
 
-/// AssertJ entry point for asserting on the [LevelBlock] a block event exposes as {@code event.block},
-/// e.g. {@code TestRuntime.assertThat(event.block).hasId('minecraft:dirt')}.
 public class LevelBlockAssert extends AbstractAssert<LevelBlockAssert, LevelBlock> {
 	public LevelBlockAssert(LevelBlock actual) {
 		super(actual, LevelBlockAssert.class);

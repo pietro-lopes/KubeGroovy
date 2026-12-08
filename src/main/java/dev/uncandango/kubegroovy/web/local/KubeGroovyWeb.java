@@ -127,13 +127,13 @@ public class KubeGroovyWeb {
 
 		registry.get("/api/assets.zip", KubeGroovyWeb::getAssetsZip);
 
-		registry.get("/api/registries", KubeGroovyWeb::getRegistriesResponse); // List of all registries
-		registry.get("/api/registries/{namespace}/{path}/keys", KubeGroovyWeb::getRegistryKeysResponse); // List of all IDs in registry
-		registry.get("/api/registries/{namespace}/{path}/match/{regex}", KubeGroovyWeb::getRegistryMatchResponse); // List of RegEx matched IDs in registry
+		registry.get("/api/registries", KubeGroovyWeb::getRegistriesResponse);
+		registry.get("/api/registries/{namespace}/{path}/keys", KubeGroovyWeb::getRegistryKeysResponse);
+		registry.get("/api/registries/{namespace}/{path}/match/{regex}", KubeGroovyWeb::getRegistryMatchResponse);
 
-		registry.get("/api/tags/{namespace}/{path}", KubeGroovyWeb::getTagsResponse); // List of all tags in registry
-		registry.get("/api/tags/{namespace}/{path}/values/{tag-namespace}/{tag-path}", KubeGroovyWeb::getTagValuesResponse); // List of all values in a tag
-		registry.get("/api/tags/{namespace}/{path}/keys/{value-namespace}/{value-path}", KubeGroovyWeb::getTagKeysResponse); // List of all tags for a value
+		registry.get("/api/tags/{namespace}/{path}", KubeGroovyWeb::getTagsResponse);
+		registry.get("/api/tags/{namespace}/{path}/values/{tag-namespace}/{tag-path}", KubeGroovyWeb::getTagValuesResponse);
+		registry.get("/api/tags/{namespace}/{path}/keys/{value-namespace}/{value-path}", KubeGroovyWeb::getTagKeysResponse);
 	}
 
 	public static void registerWithAuth(LocalWebServerRegistry registry) {

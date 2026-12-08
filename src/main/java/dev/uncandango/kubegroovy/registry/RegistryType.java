@@ -48,6 +48,7 @@ public record RegistryType<T>(ResourceKey<Registry<T>> key, Class<?> baseClass, 
 		}
 	}
 
+	
 	// Lookups must run the scanner before taking the RegistryType monitor: scanning initializes
 	// foreign classes, and holding a lock across another thread's <clinit> can deadlock mod construction.
 	@Nullable
@@ -118,6 +119,7 @@ public record RegistryType<T>(ResourceKey<Registry<T>> key, Class<?> baseClass, 
 		private static final Set<String> MODULES_TO_SKIP = Set.of("java.base", "neoforge", "fml_loader", "KubeGroovy");
 		private static final Set<String> NAMESPACES_TO_SKIP = Set.of("neoforge", "minecraft");
 
+		
 		// Guards CLASSES_TO_SCAN and SCANNED_CLASSES only. Never hold it while loading or initializing
 		// classes: scan() is reached from ResourceKey.<init>, i.e. from inside other mods' <clinit>.
 		private static final Object PENDING_LOCK = new Object();

@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.gametest.framework.TestData;
 import org.jspecify.annotations.Nullable;
 
-/// Mutable `TestData` description shared by the `test_instance` builders. Defaults match vanilla.
 @ReturnsSelf
 public class TestDataSpec {
 	public static final Identifier DEFAULT_ENVIRONMENT = Identifier.withDefaultNamespace("default");
@@ -136,7 +135,6 @@ public class TestDataSpec {
 		return new TestData<>(environmentHolder, structure, maxTicks, setupTicks, required, rotation, manualOnly, maxAttempts, requiredSuccesses, skyAccess, padding);
 	}
 
-	/// Writes the `TestData` fields in the vanilla `test_instance` JSON layout.
 	@SuppressWarnings("DataFlowIssue")
 	public void writeJson(JsonObject json) {
 		json.addProperty("environment", environment.toString());

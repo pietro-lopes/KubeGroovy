@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.Shadow;
 @RemapPrefixForGY("kgy$")
 public abstract class MutableComponentMixin implements ComponentKGY {
 
-	// hidden to avoid ambiguity, the type wrapper should wrap strings to TextComponent anyways
+	
+	// Hide the overload to avoid ambiguity; the text wrapper converts script strings to components.
 	@HideFromGY
 	@Shadow
 	public abstract MutableComponent append(String string);

@@ -305,17 +305,4 @@ public class KubeFileResourcePack implements PackResources {
 		return packId();
 	}
 
-	/*
-	@Override
-	public void export(Path root) throws IOException {
-		for (var file : getGenerated().entrySet()) {
-			var path = root.resolve(packType.getDirectory() + "/" + file.getKey().getNamespace() + "/" + file.getKey().getPath());
-			Files.createDirectories(path.getParent());
-			Files.write(path, file.getValue().data().get());
-		}
-
-		Files.write(root.resolve(PACK_META), GeneratedData.PACK_META.data().get());
-		Files.write(root.resolve("pack.png"), GeneratedData.PACK_ICON.data().get());
-	}
-	*/
 }

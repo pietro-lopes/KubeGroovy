@@ -3,17 +3,11 @@ package dev.uncandango.kubegroovy.typing;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
- * Minimal generic type-text parser. This is the executable spec for the
- * LivePlugin events provider's in-IDE mirror (see that script's
- * {@code PARSER-BEGIN} section): splits {@code FQN}, {@code FQN<A, B>}
- * (arbitrarily nested) and trailing {@code []} into a tree the provider
- * assembles into real PsiTypes. Building inside-out from the tree — instead
- * of one opaque fragment — lets the provider reference the synthetic
- * method's own type variables by identity, which is what call-site type
- * inference ({@code T = Block}) needs. Returns null on anything outside
- * that grammar (wildcards, intersections, malformed input); callers fall
- * back to fragment parsing, never fail.
+ * Parse fully qualified names, nested generic arguments and array suffixes for the LivePlugin mirror. Building
+ * types inside-out preserves type-variable identity for inference; unsupported grammar falls back to fragment
+ * parsing.
  */
 public record TypeTree(String name, List<TypeTree> args, int arrays) {
 	public TypeTree {

@@ -11,9 +11,8 @@ public class ShapedKubeRecipe extends KubeRecipe {
 
 	@Override
 	public RecipeTypeFunction getSerializationTypeFunction() {
-		// Use vanilla shaped recipe type if KubeGroovy is not needed
-		if (type == type.event.shaped // if this type == KubeGroovy:shaped
-			&& type.event.shaped != type.event.vanillaShaped // check if not in serverOnly mode
+		if (type == type.event.shaped
+			&& type.event.shaped != type.event.vanillaShaped
 			&& !json.has(KubeGroovyCraftingRecipe.INGREDIENT_ACTIONS_KEY)
 			&& !json.has(KubeGroovyCraftingRecipe.MODIFY_RESULT_KEY)
 			&& !json.has(KubeGroovyCraftingRecipe.MIRROR_KEY)

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,6 +55,35 @@ class SandboxPathsTests {
 		assertThrows(IOException.class, () -> SandboxPaths.verify(target, root));
 		assertThrows(IOException.class, () -> SandboxPaths.verify(target.resolve("new/payload.jar"), root));
 		assertThrows(IOException.class, () -> SandboxPaths.verify(Path.of("mods/payload.jar"), root));
+	}
+	@Test void launcherAndLoaderEntriesAreDenied() throws Exception {
+		var root = Files.createDirectory(directory.resolve("game"));
+		for (var name : List.of("mods", "libraries", "versions")) {
+			for (var path : List.of(name, name + "/payload.jar", name + "/new/payload.jar", "config/../" + name + "/payload.jar",
+				name.toUpperCase(Locale.ROOT) + "/payload.jar", name + "./payload.jar")) {
+				assertThrows(IOException.class, () -> SandboxPaths.verify(Path.of(path), root), path);
+			}
+		}
+		for (var path : List.of("user_jvm_args.txt", "run.sh", "run.bat", "User_JVM_Args.txt", "RUN.BAT", "run.bat.")) {
+			assertThrows(IOException.class, () -> SandboxPaths.verify(Path.of(path), root), path);
+		}
+		for (var path : List.of("libraries-backup/file.jar", "config/versions/file.json", "config/run.bat", "run.sh.txt", "modsish/file.json")) {
+			assertEquals(root.resolve(path), SandboxPaths.verify(Path.of(path), root));
+		}
+	}
+	@Test void aliasesIntoLibrariesAreDenied() throws Exception {
+		var root = Files.createDirectory(directory.resolve("game"));
+		var libraries = Files.createDirectory(root.resolve("libraries"));
+		var link = root.resolve("downloads");
+		createDirectoryLink(link, libraries);
+		assertThrows(IOException.class, () -> SandboxPaths.verify(link, root));
+		assertThrows(IOException.class, () -> SandboxPaths.verify(link.resolve("new/payload.jar"), root));
+	}
+	@Test void linkedLibrariesDirectoryCannotBeAccessedByItsTarget() throws Exception {
+		var root = Files.createDirectory(directory.resolve("game"));
+		var target = Files.createDirectory(root.resolve("library-storage"));
+		createDirectoryLink(root.resolve("libraries"), target);
+		assertThrows(IOException.class, () -> SandboxPaths.verify(target.resolve("payload.jar"), root));
 	}
 	@Test void existingLinksAndNonexistentDescendantsCannotEscape() throws Exception {
 		var root = Files.createDirectory(directory.resolve("game"));

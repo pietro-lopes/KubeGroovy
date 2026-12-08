@@ -44,6 +44,7 @@ public class TypeWrapperRegistry {
 		return typeWrappers.hasWrapper(target.getName());
 	}
 
+	
 	/** Entry point used by the sandbox-rewritten {@code value as Target} casts. */
 	public static Object coerce(Object value, TypeInfo target) {
 		var cx = Context.getCurrent();
@@ -51,16 +52,15 @@ public class TypeWrapperRegistry {
 			throw new GroovyCastException(value, target.asClass());
 		}
 		Object result = kgy.kgyFactory.getTypeWrappers().coerce(value, target);
-		// A wrapper may return a vanilla value whose script-facing methods are
-		// supplied by an injected KGY interface.  Refresh that concrete class so
-		// the same aliases/properties are available immediately after an explicit
-		// Groovy cast.
+		
+		// Refresh a converted value's injected interface aliases before the script uses it after an explicit cast.
 		if (result != null) {
 			KubeGroovyMetaClassCreationHandle.refreshIfNeeded(result);
 		}
 		return result;
 	}
 
+	
 	/** Entry point used by the sandbox-rewritten {@code value as Target} casts. */
 	public static Object coerce(Object value, Class<?> target) {
 		var cx = Context.getCurrent();
@@ -68,17 +68,14 @@ public class TypeWrapperRegistry {
 			throw new GroovyCastException(value, target);
 		}
 		Object result = kgy.kgyFactory.getTypeWrappers().coerce(value, target);
-		// A wrapper may return a vanilla value whose script-facing methods are
-		// supplied by an injected KGY interface.  Refresh that concrete class so
-		// the same aliases/properties are available immediately after an explicit
-		// Groovy cast.
+		
+		// Refresh a converted value's injected interface aliases before the script uses it after an explicit cast.
 		if (result != null) {
 			KubeGroovyMetaClassCreationHandle.refreshIfNeeded(result);
 		}
 		return result;
 	}
 
-	/** Used by the compiler customizer while a script class is being compiled. */
 	public static boolean hasTypeWrapper(String targetName) {
 		var cx = Context.getCurrent();
 		return cx instanceof KubeGroovyContext kgy && kgy.kgyFactory.getTypeWrappers().hasWrapper(targetName);

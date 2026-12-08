@@ -19,7 +19,7 @@ public record TickDuration(long ticks) implements TemporalAmount {
 	public static final Codec<TickDuration> MINUTES_CODEC = Codec.DOUBLE.xmap(l -> TickDuration.of((long) (l * 1200D)), t -> t.ticks() / 1200D);
 	public static final Codec<TickDuration> HOURS_CODEC = Codec.DOUBLE.xmap(l -> TickDuration.of((long) (l * 72000D)), t -> t.ticks() / 72000D);
 
-	public static final TypeInfo TYPE_INFO = TypeInfo.of(TickDuration.class); // TypeInfo.NUMBER.or(TypeInfo.STRING)
+	public static final TypeInfo TYPE_INFO = TypeInfo.of(TickDuration.class);
 
 	public static TickDuration of(long ticks) {
 		return ticks == 0L ? ZERO : new TickDuration(ticks);

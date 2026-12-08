@@ -23,8 +23,6 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertFired;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Integration for the builders registered in `builder_integrated.groovy`: a builder callback fires when
-/// its block is used, and a builder-configured food component is applied to the registered item.
 @ForEachTest(groups = "kubegroovy.builder")
 public class BuilderTests {
 	private static final BlockPos POS = new BlockPos(1, 2, 1);

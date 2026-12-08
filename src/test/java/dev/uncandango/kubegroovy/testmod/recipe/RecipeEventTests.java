@@ -13,9 +13,6 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Integration for the wiki tutorials/recipes example scripts (`recipe_events.groovy`): the whole example
-/// runs at datapack load, and its effect is asserted against the live recipe manager - the added
-/// shaped recipe is present, a control vanilla recipe survives, and the removed recipe is gone.
 @ForEachTest(groups = "kubegroovy.recipe.event")
 public class RecipeEventTests {
 	@GameTest

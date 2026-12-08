@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
+
 /// Builder for the static `minecraft:test_function` registry. The body is fixed for the game
 /// session because the registry is frozen after startup.
 @ReturnsSelf

@@ -32,7 +32,7 @@ import java.util.List;
 
 import static dev.uncandango.kubegroovy.script.ScriptManager.isScriptSource;
 
-@SuppressWarnings("NotNullFieldNotInitialized") // lateinit fields
+@SuppressWarnings("NotNullFieldNotInitialized")
 public class KubeGroovyErrorScreen extends Screen {
 	public final @Nullable Screen lastScreen;
 	public final ScriptType scriptType;

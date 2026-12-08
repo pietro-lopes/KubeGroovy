@@ -54,7 +54,7 @@ public class KubeGroovyPlayerEventHandler {
 	public static void cloned(PlayerEvent.Clone event) {
 		if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
 			newPlayer.kgy$setRawPersistentData(oldPlayer.kgy$getRawPersistentData());
-			newPlayer.inventoryMenu.addSlotListener(newPlayer.kgy$getInventoryChangeListener()); // move this to respawn?
+			newPlayer.inventoryMenu.addSlotListener(newPlayer.kgy$getInventoryChangeListener());
 
 			if (PlayerEvents.CLONED.hasListeners()) {
 				PlayerEvents.CLONED.post(ScriptType.SERVER, new PlayerClonedKubeEvent(newPlayer, oldPlayer, !event.isWasDeath()));
@@ -76,6 +76,7 @@ public class KubeGroovyPlayerEventHandler {
 	@SubscribeEvent
 	public static void loggedOut(PlayerLoggedOutEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
+			
 			// restore player's inv before they're saved because they may have had a chest gui open
 			player.kgy$restoreCapturedInventory();
 

@@ -61,12 +61,10 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Protects the script-facing builder state contract from accidental field exposure. */
 class BuilderFieldVisibilityTests {
 	@Test
 	void registeredBuilderHierarchiesHaveNoPublicOrTransientInstanceState() {
 		var builders = registeredBuilderTypes();
-		// These helpers are part of the builder DSL even though they are not registry roots.
 		builders.addAll(Set.of(
 			FoodBuilder.class,
 			BlockItemBuilder.class,

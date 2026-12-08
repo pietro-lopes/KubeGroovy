@@ -40,6 +40,7 @@ public interface RecipeOptional<T> {
 
 	T getDefaultValue(RecipeSchemaType type);
 
+	
 	/// Gets a value that is used during [`data generation`][RecipeSchemaProvider] of recipe schema JSONs,
 	/// as well as during debugging of recipe constructors.
 	///

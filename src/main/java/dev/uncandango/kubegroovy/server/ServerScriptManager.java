@@ -54,7 +54,7 @@ public class ServerScriptManager extends ScriptManager {
 	@ApiStatus.Internal
 	public static ServerScriptManager createForDataGen() {
 		var manager = new ServerScriptManager(true);
-		manager.reload(); // Is this needed?
+		manager.reload();
 		return manager;
 	}
 
@@ -147,33 +147,6 @@ public class ServerScriptManager extends ScriptManager {
 		KubeGroovyPlugins.forEachPlugin(internalDataPack, KubeGroovyPlugin::generateData);
 		internalDataPack.flush();
 
-		/*
-		var furnaceFuelsJson = new JsonObject();
-
-		for (var entry : ItemModificationKubeEvent.ItemModifications.BURN_TIME_OVERRIDES.entrySet()) {
-			var json = new JsonObject();
-			json.addProperty("burn_time", entry.getValue());
-			furnaceFuelsJson.add(entry.getKey().kgy$getId(), json);
-		}
-
-		for (var builder : RegistryObjectStorage.ITEM) {
-			if (builder instanceof ItemBuilder item) {
-				int b = item.getBurnTime();
-
-				if (b > 0) {
-					var json = new JsonObject();
-					json.addProperty("burn_time", b);
-					furnaceFuelsJson.add(builder.getId().toString(), json);
-				}
-			}
-		}
-
-		if (furnaceFuelsJson.size() > 0) {
-			var json = new JsonObject();
-			json.add("values", furnaceFuelsJson);
-			internalDataPack.json(Identifier.fromNamespaceAndPath("neoforge", "data_maps/item/furnace_fuels.json"), json);
-		}
-		 */
 
 		if (firstLoad) {
 			firstLoad = false;

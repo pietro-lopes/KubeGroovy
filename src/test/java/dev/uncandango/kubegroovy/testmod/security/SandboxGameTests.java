@@ -188,7 +188,6 @@ public final class SandboxGameTests {
 			assertj(helper, () -> {
 			var manager = KubeGroovy.getStartupScriptManager();
 			var probe = new Probe();
-			// Warm the trusted cache before a script observes it.
 			GroovySystem.getMetaClassRegistry().getMetaClass(Probe.class).initialize();
 			Probe.packageStaticCalls = 0;
 			var visibilityImports = "import dev.uncandango.kubegroovy.testmod.security.SandboxGameTests.Probe; ";

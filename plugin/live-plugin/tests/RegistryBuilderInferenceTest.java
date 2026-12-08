@@ -113,6 +113,7 @@ public final class RegistryBuilderInferenceTest extends LivePluginTestCase {
 		myFixture.configureFromExistingVirtualFile(file.getVirtualFile());
 		myFixture.getEditor().getCaretModel().moveToOffset(file.getText().lastIndexOf(".det") + 4);
 		var lookups = myFixture.complete(CompletionType.BASIC);
+		
 		// A single result may be inserted automatically by the fixture.
 		if (lookups == null) assertTrue(myFixture.getEditor().getDocument().getText().contains(".detectorId("));
 		else assertTrue(Arrays.stream(lookups).anyMatch(it -> "detectorId".equals(it.getLookupString())));

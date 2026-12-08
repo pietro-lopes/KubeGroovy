@@ -41,6 +41,7 @@ import java.util.stream.Stream;
 public final class RegistryAccessContainer extends RegistryOpsContainer implements RegistryAccess {
 	public static final RegistryAccessContainer BUILTIN = new RegistryAccessContainer(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
 
+	
 	// Still necessary because STARTUP and CLIENT scripts need to know about registries
 	@ApiStatus.Internal
 	public static RegistryAccessContainer current = BUILTIN;
@@ -94,7 +95,8 @@ public final class RegistryAccessContainer extends RegistryOpsContainer implemen
 		return itemStackParseCache;
 	}
 
-	// Currently this is the best way I can think of to have tags available at the time of recipe loading
+	
+	// Retain tag lookups until recipe loading has access to the bound tags.
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	public synchronized <T> void cacheTags(Registry<T> registry, Map<Identifier, List<TagLoader.EntryWithSource>> map) {
 		ResourceKey key1 = registry.key();
@@ -120,22 +122,22 @@ public final class RegistryAccessContainer extends RegistryOpsContainer implemen
 			var loc = "tags/" + key1.identifier() + "/";
 
 			for (var entry : map.entrySet()) {
-				var list = new ArrayList<String>();
-
-				for (var e : entry.getValue()) {
-					list.add(e.entry().toString());
-				}
-
-				list.sort(String.CASE_INSENSITIVE_ORDER);
-				var arr = new JsonArray();
-
-				for (var e : list) {
-					arr.add(e);
-				}
-
-				DataExport.export.addJson(loc + entry.getKey() + ".json", arr);
+				DataExport.export.addJson(loc + entry.getKey() + ".json", exportTagEntries(entry.getValue()));
 			}
 		}
+	}
+
+	static JsonArray exportTagEntries(List<TagLoader.EntryWithSource> entries) {
+		var list = new ArrayList<String>();
+
+		for (var entry : entries) {
+			list.add((entry.remove() ? "-" : "") + entry.entry());
+		}
+
+		list.sort(String.CASE_INSENSITIVE_ORDER);
+		var result = new JsonArray();
+		list.forEach(result::add);
+		return result;
 	}
 
 	private <T> RegistryWrapper<T> createRegistryWrapper(Identifier id) {
@@ -147,7 +149,6 @@ public final class RegistryAccessContainer extends RegistryOpsContainer implemen
 		return cachedRegistryWrappers.computeIfAbsent(id, this::createRegistryWrapper);
 	}
 
-	// Use the method available via #context
 	@Deprecated
 	public <T> boolean isTagLoaded(TagKey<T> key) {
 		return context.isTagLoaded(key);

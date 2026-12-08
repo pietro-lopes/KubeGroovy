@@ -60,7 +60,6 @@ public class TypeUtils {
 			TypeInfo.CLASS,
 			TypeInfo.DATE,
 			TypeInfo.CONTEXT
-			//TypeInfo.SCRIPTABLE
 		);
 
 		cacheType(

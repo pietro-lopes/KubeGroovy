@@ -3,9 +3,8 @@ package dev.uncandango.kubegroovy.testmod.web;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 
-/// Client-only snapshot for `GET /api/test/client`. Isolated in its own class so the
-/// dedicated server never loads client classes: [TestControlWeb] only touches this class
-/// after checking `FMLEnvironment.getDist().isDedicatedServer()`.
+
+/// Isolate client classes here; TestControlWeb checks the runtime side before accessing this snapshot.
 public class TestClientStatus {
 	public static JsonObject snapshot() {
 		var json = new JsonObject();
@@ -40,7 +39,6 @@ public class TestClientStatus {
 		return json;
 	}
 
-	/// Stops the Minecraft client. Client-only, see class doc.
 	public static void stop() {
 		try {
 			var mc = Minecraft.getInstance();

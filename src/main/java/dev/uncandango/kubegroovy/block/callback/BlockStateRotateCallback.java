@@ -20,7 +20,7 @@ public class BlockStateRotateCallback extends BlockStateModifyCallback {
 		return rotation.rotate(dir);
 	}
 
-	@HideFromGY // begone ambiguity!
+	@HideFromGY // Hide this overload from script dispatch to avoid ambiguity with the script-facing callback.
 	@Override
 	public BlockStateModifyCallback rotate(Rotation rotation) {
 		throw new IllegalCallerException("Do not call this or you will get stuck in a loop!");

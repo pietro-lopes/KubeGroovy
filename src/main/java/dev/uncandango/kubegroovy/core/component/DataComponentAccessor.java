@@ -40,11 +40,8 @@ import java.util.UUID;
 
 import static dev.uncandango.kubegroovy.component.DataComponentWrapper.tryWrapComponent;
 
-/// A generic readable and writable accessor for data components.
-/// Contains various helpers for getters and setters.
 @RemapPrefixForGY("kgy$")
 public interface DataComponentAccessor extends DataComponentGetter, DataComponentSetter {
-	// Getters //
 	default CompoundTag kgy$getCustomData() {
 		return getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 	}
@@ -58,7 +55,6 @@ public interface DataComponentAccessor extends DataComponentGetter, DataComponen
 		return getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);
 	}
 
-	// Setters //
 	default void kgy$setCustomData(CompoundTag tag) {
 		if (tag.isEmpty()) {
 			kgy$remove(DataComponents.CUSTOM_DATA);

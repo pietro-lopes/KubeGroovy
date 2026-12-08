@@ -18,11 +18,9 @@ public record BindingRegistry(KubeGroovyContext context, Binding binding, Map<St
 		return context.getType();
 	}
 
-	/// Adds a value to the script scope when it is not null.
 	public void add(String name, Object value) {
 		if (value != null) {
 			SandboxRuntime.checkValue(value);
-//			try {
 			if (value instanceof Class<?> clazz) {
 				autoimports.put("$" + name, clazz);
 			}	else if (value instanceof EventGroupWrapper) {
@@ -34,20 +32,17 @@ public record BindingRegistry(KubeGroovyContext context, Binding binding, Map<St
 						binding.setVariable(name, value);
 					}
 				}
-//			} catch (Exception e) {
-//				binding.setVariable(Character.isUpperCase(name.charAt(0)) ? "$" + name : name, value);
-//			}
 		}
 	}
 
-	/// Adds a lazily-resolved binding. Resolved immediately if available, otherwise skipped.
+	/// Resolve the supplier now and skip unavailable values; the script binding bridge does not install a lazy
+	/// getter.
 	public void addLazy(String name, Supplier<?> supplier) {
 		try {
 			var value = supplier.get();
 			if (value != null) {
 				add(name, value);
 			}
-			// Nulls are skipped for the minimal Groovy binding bridge (no getter traps).
 		} catch (Exception ignored) {
 		}
 	}

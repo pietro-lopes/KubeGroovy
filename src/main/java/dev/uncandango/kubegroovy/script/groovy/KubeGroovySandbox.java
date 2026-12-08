@@ -39,10 +39,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
+
 /**
- * Sandbox for KubeGroovy scripts.
- * Blocks dangerous calls (System.exit, Runtime.exec, reflection setAccessible, ClassLoader tricks)
- * and enforces ClassFilter on direct class references.
+ * Enforce class-filter policy and instrument script calls to guard reflection, process execution and class-loading
+ * entry points.
  */
 public final class KubeGroovySandbox {
 	private KubeGroovySandbox() {
@@ -82,6 +82,7 @@ public final class KubeGroovySandbox {
 				return new SecuringCodeVisitor() {
 					@Override
 					protected void assertExpressionAuthorized(Expression expression) {
+						
 						// Groovy emits this main entrypoint; authored InvokerHelper access remains prohibited.
 						if (expression.getLineNumber() < 0 && expression instanceof StaticMethodCallExpression call
 							&& call.getOwnerType().getName().equals("org.codehaus.groovy.runtime.InvokerHelper") && call.getMethod().equals("runScript")) return;
@@ -114,9 +115,8 @@ public final class KubeGroovySandbox {
 		secure.setMethodDefinitionAllowed(true);
 		secure.setPackageAllowed(true);
 		secure.setIndirectImportCheckEnabled(true);
-		// Leave import whitelists at Groovy's permissive default; the class filter and
-		// class-loader checks enforce the actual script import policy.
-		// Block direct receiver types that are almost always abuse vectors
+		
+		// Use class-filter and class-loader checks for import policy; block dangerous receiver types separately.
 		secure.setDisallowedReceivers(List.of(
 			"java.lang.System",
 			"java.lang.Runtime",
@@ -141,6 +141,7 @@ public final class KubeGroovySandbox {
 
 			@Override
 			public Expression transform(Expression exp) {
+				
 				// Groovy's ClassCodeExpressionTransformer intentionally does not descend
 				// into closures. Script callbacks contain most of the public API calls,
 				// so explicitly visit their body before handling the enclosing expression.
@@ -197,6 +198,7 @@ public final class KubeGroovySandbox {
 			@Override
 			public void call(SourceUnit source, GeneratorContext context, ClassNode classNode) {
 				transformer.setSource(source);
+				
 				// Script statements are still held by the module at this phase; visiting
 				// the statement block directly ensures expressions in closures and script
 				// initializers are transformed before Groovy emits the run method.
@@ -212,6 +214,7 @@ public final class KubeGroovySandbox {
 	}
 
 	private static void collectClassList(ClassNode type, ListExpression listExpression) {
+		
 		// Class literals use the erased type; Groovy 6 rejects List<String>.class.
 		// Keep the generic arguments in the following list for TypeInfo.ofList.
 		listExpression.addExpression(new ClassExpression(type.getPlainNodeReference()));

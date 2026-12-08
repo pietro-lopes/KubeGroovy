@@ -40,7 +40,8 @@ public class BlockItemBuilder extends ItemBuilder {
 
 	@Override
 	public void generateLang(LangKubeEvent lang) {
-		// To allow subclasses like SeedItemBuilder to still generate normally
+		// Allow subclasses such as SeedItemBuilder to generate language entries while suppressing the base
+		// BlockItemBuilder path.
 		if (getClass() != BlockItemBuilder.class) {
 			super.generateLang(lang);
 		}

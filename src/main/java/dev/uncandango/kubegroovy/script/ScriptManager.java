@@ -24,20 +24,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/// Loads and owns all [script packs][ScriptPack] for one [ScriptType].
-///
-/// On reload:
-///   1. [#unload()] clears packs and event listeners through [ScriptType#unload()]
-///   2. [#loadFromDirectory()] walks the filesystem and populates [ScriptPack] / [ScriptFile] objects
-///   3. [#load(long)] creates the [KubeGroovyContextFactory], registers type wrappers from all plugins,
-///     then evaluates every script file in priority order inside a single [KubeGroovyContext].
-///
-/// Subclasses may override [#loadAdditional()] to inject extra script sources
-/// (e.g. `StartupScriptManager` adds `local/kubegroovy/local_startup_scripts`)
-/// and define additional behaviour.
-///
-/// If `DevProperties.reloadOnFileSave` is set, a [KubeGroovyFileWatcherThread] is
-/// started after load to trigger hot-reloads on file changes.
+
+/// Reload this script type by clearing packs/listeners, discovering scripts and evaluating them in priority order.
+/// Subclasses can add script sources; reloadOnFileSave enables timestamp polling.
 @NullUnmarked
 public class ScriptManager {
 	public static final List<String> SUPPORTED_EXTENSIONS = List.of(".groovy", ".gy", ".gvy");
@@ -59,7 +48,6 @@ public class ScriptManager {
 		packs = new LinkedHashMap<>();
 	}
 
-	/** Immutable descriptors captured during normal binding initialization. */
 	public List<TypingBinding> getTypingBindings() {
 		return List.copyOf(typingBindings.values());
 	}
@@ -210,7 +198,6 @@ public class ScriptManager {
 		canListenEvents = true;
 
 		var typeWrappers = new TypeWrapperRegistry(scriptType, contextFactory.getTypeWrappers());
-		// typeWrappers.removeAll();
 		RecordDefaultsRegistry recordDefaults = record -> {
 		};
 
@@ -222,7 +209,6 @@ public class ScriptManager {
 		var cx = (KubeGroovyContext) contextFactory.createContext();
 		context = cx;
 
-		//ScopedValue.where(KubeGroovyContext.CURRENT, cx).run(() -> {
 			var i = 0;
 			var t = 0;
 			var watchingFiles = new ArrayList<ScriptFile>();
@@ -275,7 +261,6 @@ public class ScriptManager {
 				broadcast.addProperty("duration", ms);
 				return broadcast;
 			});
-		//});
 	}
 
 	public void loadAdditional() {

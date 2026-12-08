@@ -167,6 +167,7 @@ public interface TextWrapper {
 			return ce;
 		}
 
+		
 		// Structured click-event inputs use the codec, while the documented shorthand
 		// strings (for example, "command:/say hello") are parsed below.  Calling
 		// objectOf for every string makes shorthand inputs fail before they reach the

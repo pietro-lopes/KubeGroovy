@@ -349,13 +349,11 @@ public final class LivePluginScopeTest extends LivePluginTestCase {
 				values.clear();
 				fail("Published values must be immutable");
 			} catch (UnsupportedOperationException expected) {
-				// A consumer cannot mutate a snapshot used by other completion callbacks.
 			}
 			try {
 				((List<?>) values.get("example.Item")).clear();
 				fail("Published value lists must be immutable");
 			} catch (UnsupportedOperationException expected) {
-				// The collection boundary is immutable too.
 			}
 			Files.writeString(config, """
 				{"schemaVersion":1,"values":{"example.Item":["new"]},"delegates":[],"genericDelegates":{}}

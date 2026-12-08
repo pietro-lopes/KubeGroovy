@@ -19,11 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/// Collection and path helpers for item, fluid and tag icon exports. Rendering lives in
-/// [ItemIconExportScreen]; the per-frame capture loop there is adapted from
-/// IconExporter by CyclopsMC (MIT licensed): screenshot the main target,
-/// crop, chroma-key the background, save. KubeGroovy batches up to 64 entries
-/// into a grid for each screenshot.
+
+/// Collect entries and output paths for item, fluid and tag exports. Rendering lives in ItemIconExportScreen; its
+/// capture technique is adapted from IconExporter by CyclopsMC (MIT licensed).
 public class ItemIconExporter {
 	public static final int DEFAULT_SCALE = 32;
 	public static final int MIN_SCALE = 1;
@@ -36,18 +34,16 @@ public class ItemIconExporter {
 		return Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale));
 	}
 
+	
 	/// GUI renders at integer multiples of Minecraft's 16-unit icon size.
 	/// Round up so non-multiples still capture the complete icon before resize.
 	public static int renderGuiScale(int scale) {
 		return Math.max(1, (scale + 15) / 16);
 	}
 
-	/// Layout shared with the future LivePlugin lookup: `minecraft:apple`
-	/// becomes `item/minecraft/apple.png` under the scale output dir. Fluids
-	/// mirror it: `minecraft:water` becomes `fluid/minecraft/water.png`, so an
-	/// item and a fluid with the same id never collide. Real directories, no
-	/// escaping: identifier namespaces and paths are already valid path
-	/// segments on every OS.
+	
+	/// Separate item and fluid output directories so identical registry identifiers do not collide; keep identifier
+	/// namespaces and paths as directory segments.
 	public static Path relativePath(Identifier id) {
 		return Path.of("item", id.getNamespace(), id.getPath() + ".png");
 	}
@@ -79,8 +75,6 @@ public class ItemIconExporter {
 		return file;
 	}
 
-	/// Dispatches on the entry kind so items and fluids land in their own
-	/// layout without the caller branching.
 	public static Path resolve(Path dir, ItemIconExportScreen.ExportEntry entry) {
 		return switch (entry) {
 			case ItemIconExportScreen.FluidEntry fluid -> fluidResolve(dir, fluid.id());
@@ -92,6 +86,7 @@ public class ItemIconExporter {
 		return exportRoot.resolve("icons-" + scale);
 	}
 
+	
 	/// Every item id exactly once, as its default instance. Needs the client
 	/// registries, so call it on the client thread only.
 	public static List<ItemIconExportScreen.Entry> collectEntries(@Nullable String namespace) {
@@ -116,6 +111,7 @@ public class ItemIconExporter {
 		return entries;
 	}
 
+	
 	/// Every fluid id exactly once, at bucket volume. Skips the empty fluid.
 	/// Needs the client registries, so call it on the client thread only.
 	public static List<ItemIconExportScreen.FluidEntry> collectFluidEntries(@Nullable String namespace) {
@@ -144,7 +140,6 @@ public class ItemIconExporter {
 		return entries;
 	}
 
-	/// Items followed by fluids, for the `/kgy export-icons` command.
 	public static List<ItemIconExportScreen.ExportEntry> collectAllEntries(@Nullable String namespace) {
 		var entries = new ArrayList<ItemIconExportScreen.ExportEntry>();
 		entries.addAll(collectEntries(namespace));
@@ -152,6 +147,7 @@ public class ItemIconExporter {
 		return entries;
 	}
 
+	
 	/// Loaded item, fluid and block tags with their ordered, resolved members.
 	/// Block members use their item variant when one exists. The namespace
 	/// filter applies to tag ids, not to the namespaces of their members.

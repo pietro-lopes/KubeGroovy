@@ -116,8 +116,9 @@ public interface ItemPredicate extends Predicate<ItemStack>, IngredientSupplierK
 		return ids;
 	}
 
-	/// Marks whether an ingredient is safe to be used to match recipe filters during the recipe event.
-	/// (The answer is usually no for non-Vanilla ingredients, but can be overridden manually by addons or downstream mods with integration.)
+	
+	/// Declares whether recipe filters can evaluate this predicate during the recipe event.
+	/// Implementations that need runtime state can opt out.
 	default boolean kgy$canBeUsedForMatching() {
 		return true;
 	}

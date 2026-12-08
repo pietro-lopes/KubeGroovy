@@ -5,7 +5,6 @@ import dev.uncandango.kubegroovy.script.bridge.ScriptRuntime;
 import java.util.Collection;
 import java.util.Set;
 
-// "abc"
 public record JSStringConstantTypeInfo(String constant) implements TypeInfo {
 	public static final JSStringConstantTypeInfo EMPTY = new JSStringConstantTypeInfo("");
 

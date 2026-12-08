@@ -40,7 +40,7 @@ public record LocalWebServer(KGYHTTPServer server, String url, List<Endpoint> en
 
 				var endpoints0 = new HashSet<LocalWebServer.Endpoint>();
 				var registry = new LocalWebServerRegistry(server, endpoints0, false);
-				var registryWithAuth = /*localClient || */server.auth.isEmpty() ? registry : new LocalWebServerRegistry(server, endpoints0, true);
+				var registryWithAuth = server.auth.isEmpty() ? registry : new LocalWebServerRegistry(server, endpoints0, true);
 
 				KubeGroovyPlugins.forEachPlugin(registry, KubeGroovyPlugin::registerLocalWebServer);
 				KubeGroovyPlugins.forEachPlugin(registryWithAuth, KubeGroovyPlugin::registerLocalWebServerWithAuth);

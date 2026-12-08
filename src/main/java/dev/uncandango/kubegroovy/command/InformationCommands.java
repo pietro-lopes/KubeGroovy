@@ -43,20 +43,15 @@ public class InformationCommands {
 		var fluidRegistry = player.registryAccess().lookupOrThrow(Registries.FLUID);
 		var tabRegistry = player.registryAccess().lookupOrThrow(Registries.CREATIVE_MODE_TAB);
 
-		// item info
-		// id
 		player.sendSystemMessage(copy(stack.kgy$toItemString0(player.server.registryAccess().createSerializationContext(NbtOps.INSTANCE)), ChatFormatting.GREEN, "Item ID"));
-		// item tags
 		var itemTags = holder.tags().toList();
 		for (var tag : itemTags) {
 			var id = "'#%s'".formatted(tag.location());
 			var size = itemRegistry.get(tag).map(HolderSet::size).orElse(0);
 			player.sendSystemMessage(copy(id, ChatFormatting.YELLOW, "Item Tag [" + size + " items]"));
 		}
-		// mod
 		player.sendSystemMessage(copy("'@" + stack.kgy$getMod() + "'", ChatFormatting.AQUA, "Mod [" + NamespaceHolderSet.of(itemRegistry, stack.kgy$getMod()).size() + " items]"));
 
-		// creative tab
 		for (var tab : tabRegistry) {
 			if (tab.contains(stack)) {
 				var id = tabRegistry.getKey(tab);
@@ -67,14 +62,11 @@ public class InformationCommands {
 			}
 		}
 
-		// block info
 		if (stack.getItem() instanceof BlockItem blockItem) {
 			player.sendSystemMessage(Component.literal("Held block:"));
 			var block = blockItem.getBlock();
 			var blockHolder = block.defaultBlockState().typeHolder();
-			// id
 			player.sendSystemMessage(copy("'" + block.kgy$getId() + "'", ChatFormatting.GREEN, "Block ID"));
-			// block tags
 			var blockTags = blockHolder.tags().toList();
 			for (var tag : blockTags) {
 				var id = "'#%s'".formatted(tag.location());
@@ -82,14 +74,11 @@ public class InformationCommands {
 				player.sendSystemMessage(copy(id, ChatFormatting.YELLOW, "Block Tag [" + size + " items]"));
 			}
 		}
-		// fluid info
 		var containedFluid = FluidUtil.getFirstStackContained(stack);
 		if (!containedFluid.isEmpty()) {
 			player.sendSystemMessage(Component.literal("Held fluid:"));
 			var fluid = containedFluid.typeHolder();
-			// id
 			player.sendSystemMessage(copy(fluid.getRegisteredName(), ChatFormatting.GREEN, "Fluid ID"));
-			// fluid tags
 			var fluidTags = containedFluid.tags().toList();
 			for (var tag : fluidTags) {
 				var id = "'#%s'".formatted(tag.location());

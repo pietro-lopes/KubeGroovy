@@ -42,9 +42,10 @@ import java.util.Set;
 
 // TODO: evaluate if it is possible to create custom methods with GeneratedMetaMethod
 // should be useful for type wrappers someMethod(Idenfifier) -> someMethod(Object) that internally calls the gyToJava, renames, etc.
+
 /**
- * Normal Groovy dispatch first, followed by a deliberately small compatibility
- * fallback for KubeGroovy's annotated addon interfaces and context-leading APIs.
+ * Try normal Groovy dispatch before the compatibility fallback for annotated addon interfaces and context-leading
+ * methods.
  */
 final class KubeGroovyMetaClass extends MetaClassImpl {
 	private static final String CALL_METHOD = "call";
@@ -62,18 +63,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 		if (!isInitialized()) {
 			TypeConsolidator.getMapping(theClass);
 			addRemappedBeanProperties();
-//			contextMethods = new HashMap<>();
-//			var publicMethodsWithContext = Arrays.stream(theClass.getMethods())
-//				.filter(KubeGroovyMetaClass::isVisibleBridgeMethod)
-//				.filter(KubeGroovyMetaClass::hasContextPrefix)
-//				.toList();
-//
-//			for (Method method : publicMethodsWithContext) {
-//				var alias = remappedAliases(method);
-//	    		var key = new ContextMethodKey(!alias.isEmpty() ? alias.getFirst().name() : method.getName(), logicalParameterCount(method), Modifier.isStatic(method.getModifiers()) );
-//				var metaMethod = metaMethod(method);
-//				contextMethods.put(key, metaMethod);
-//			}
 		}
 		super.initialize();
 	}
@@ -100,7 +89,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 						var metaMethod = metaMethod(method);
 						var replaced = methodsIndex.put(key, metaMethod);
 						if (replaced != null) {
-							//KubeGroovy.LOGGER.warn("Duplicate method: {} replaced {} with key {}", replaced, metaMethod, key);
 						}
 					} else {
 						for (var alias : aliases) {
@@ -109,7 +97,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 								var metaMethod = metaMethod(method);
 								var replaced = methodsIndex.put(key, metaMethod);
 								if (replaced != null) {
-									//KubeGroovy.LOGGER.warn("Duplicate method: {} replaced {} with key {}",replaced, metaMethod, key);
 								}
 							}
 						}
@@ -131,6 +118,7 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 			return accessorForName(method, alias.name(), alias.name());
 		}
 		if (alias.explicit()) {
+			
 			// An explicit remap may name a property directly, e.g. a getValue()
 			// method remapped to "value".
 			var accessor = accessorForName(method, method.getName(), alias.name());
@@ -294,10 +282,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 			} else {
 				actual = new Object[arguments.length];
 			}
-//			var isVarArgs = this.isVargsMethod();
-//			if (isVarArgs) {
-//				KubeGroovy.LOGGER.info("VarArg breakpoint!");
-//			}
 			var methodParams = TypeInfo.ofArray(((CachedMethod)this.delegate).getCachedMethod().getGenericParameterTypes());
 			if (methodParams.length - (hasContext ? 1 : 0) != arguments.length) {
 				throw new IllegalArgumentException("Method " + getName() + " expected " + methodParams.length + " arguments, but got " + arguments.length);
@@ -347,28 +331,8 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 				}
 			}
 		};
-//		if (methodName.equals(DO_CALL_METHOD) || methodName.equals(CALL_METHOD)) {
-//
-//		}
-//
-//
-//		var contextMethod = contextMethods.get(new ContextMethodKey(methodName, originalArguments == null ? 0 : originalArguments.length, false));
-//		if (contextMethod != null) {
-//			return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> contextMethod.invoke(object, originalArguments));
-//		}
-//		return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> super.invokeMethod(sender, object, methodName, originalArguments, isCallToSuper, fromInsideClass));
 	}
 
-//	@Override
-//	public Object invokeMethod(Object object, String name, Object[] arguments) {
-//		Context cx = getContextFromArgs(object, arguments);
-//
-//		var contextMethod = contextMethods.get(new ContextMethodKey(name, arguments == null ? 0 : arguments.length, false));
-//		if (contextMethod != null) {
-//			return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> contextMethod.invoke(object, arguments));
-//		}
-//		return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> super.invokeMethod(object, name, arguments));
-//	}
 
 	@Override
 	public Object invokeStaticMethod(Object object, String name, Object[] arguments) {
@@ -380,29 +344,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 		return ScopedValue.where(KubeGroovyContext.CURRENT, cx).call(() -> super.invokeStaticMethod(object, name, arguments));
 	}
 
-//	@Override
-//	public Object invokeMethod(Class sender, Object object, String name, Object[] arguments, boolean isCallToSuper, boolean fromInsideClass) {
-//		Object[] actualArguments = arguments == null ? new Object[0] : arguments;
-//		Objects.requireNonNull(Context.getCurrent());
-//		try {
-//			var contextMethod = contextMethods.get(new ContextMethodKey(name, actualArguments.length, false));
-//			if (contextMethod != null) {
-//				return contextMethod.invoke(object, actualArguments);
-//			}
-//
-//			return super.invokeMethod(sender, object, name, actualArguments, isCallToSuper, fromInsideClass);
-//		} catch (RuntimeException missing) {
-//			MissingMethodException dispatchFailure = missingMethodCause(missing);
-//			if (dispatchFailure == null) {
-//				throw missing;
-//			}
-//			Object result = invokeFallback(object, name, arguments == null ? new Object[0] : arguments);
-//			if (result != Fallback.MISSING) {
-//				return result;
-//			}
-//			throw dispatchFailure;
-//		}
-//	}
 
 
 
@@ -468,7 +409,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 				var field = current.getDeclaredField(property);
 				return !Modifier.isStatic(field.getModifiers());
 			} catch (NoSuchFieldException ignored) {
-				// Continue through the builder hierarchy.
 			}
 		}
 		return false;
@@ -503,7 +443,6 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 				}
 				throw new RuntimeException(cause);
 			} catch (ReflectiveOperationException ignored) {
-				// Continue to the next overload.
 			}
 		}
 
@@ -549,11 +488,10 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 		return Fallback.MISSING;
 	}
 
+	
 	/**
-	 * Invokes only context-leading methods before Groovy's six-argument call-site
-	 * dispatch.  Groovy resolves these call sites directly and can otherwise
-	 * attempt to load the sandboxed java.lang.Class type before methodMissing is
-	 * reached.  Ordinary methods still take the normal Groovy path first.
+	 * Try context-leading methods before six-argument call-site dispatch can link the sandboxed Class type; leave
+	 * ordinary calls on Groovy's normal path.
 	 */
 	private static Object invokeContextFallback(Object receiver, String requested, Object[] args) {
 		if (receiver == null) {
@@ -581,16 +519,15 @@ final class KubeGroovyMetaClass extends MetaClassImpl {
 				if (cause instanceof Error error) throw error;
 				throw new RuntimeException(cause);
 			} catch (ReflectiveOperationException ignored) {
-				// Try another overload.
 			}
 		}
 		return Fallback.MISSING;
 	}
 
+	
 	/**
-	 * Mixin interface injection can leave default methods visible through the
-	 * interface but absent from the transformed concrete class's reflective
-	 * method array. Include those declarations explicitly for bridge lookup.
+	 * Include injected interface declarations explicitly when transformed concrete-class reflection does not
+	 * expose their default methods.
 	 */
 	private static List<Method> methodsOf(Class<?> type) {
 		var methods = new ArrayList<Method>();

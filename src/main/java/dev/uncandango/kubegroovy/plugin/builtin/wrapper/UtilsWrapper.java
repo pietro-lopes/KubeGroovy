@@ -1,5 +1,6 @@
 package dev.uncandango.kubegroovy.plugin.builtin.wrapper;
 
+import com.mojang.serialization.DataResult;
 import dev.uncandango.kubegroovy.typings.Info;
 import dev.uncandango.kubegroovy.util.CountingMap;
 import dev.uncandango.kubegroovy.util.Lazy;
@@ -8,6 +9,7 @@ import dev.uncandango.kubegroovy.util.UtilsGY;
 import dev.uncandango.kubegroovy.util.WrappedGY;
 import dev.uncandango.kubegroovy.script.annotations.HideFromGY;
 import dev.uncandango.kubegroovy.script.bridge.Context;
+import net.minecraft.CharPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -19,13 +21,18 @@ import net.minecraft.world.item.CreativeModeTab;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -121,6 +128,137 @@ public interface UtilsWrapper {
 	@Info("Gets the current system time, in milliseconds")
 	static long getSystemTime() {
 		return System.currentTimeMillis();
+	}
+
+	@Info("Gets Minecraft's monotonic time in milliseconds, for measuring elapsed time")
+	static long getMillis() {
+		return Util.getMillis();
+	}
+
+	@Info("Gets Minecraft's monotonic time in nanoseconds, for measuring elapsed time")
+	static long getNanos() {
+		return Util.getNanos();
+	}
+
+	@Info("Gets the current Unix epoch time in milliseconds")
+	static long getEpochMillis() {
+		return Util.getEpochMillis();
+	}
+
+	@Info("Formats the current date and time as yyyy-MM-dd_HH.mm.ss without accessing any files")
+	static String getFilenameFormattedDateTime() {
+		return Util.getFilenameFormattedDateTime();
+	}
+
+	@Info("Creates a date and time formatter using the default locale")
+	static DateTimeFormatter localizedDateFormatter(FormatStyle style) {
+		return Util.localizedDateFormatter(style);
+	}
+
+	@Info("Creates a translation key from a prefix and an identifier")
+	static String makeDescriptionId(String prefix, @Nullable Identifier id) {
+		return Util.makeDescriptionId(prefix, id);
+	}
+
+	@Info("Moves a string index by Unicode code points without splitting surrogate pairs")
+	static int offsetByCodepoints(String input, int position, int offset) {
+		return Util.offsetByCodepoints(input, position, offset);
+	}
+
+	@Info("Lowercases a name and replaces characters rejected by the predicate with underscores")
+	static String sanitizeName(String value, CharPredicate isAllowedChar) {
+		return Util.sanitizeName(value, isAllowedChar);
+	}
+
+	@Info("Returns the message of the deepest cause of an error")
+	static String describeError(Throwable error) {
+		return Util.describeError(error);
+	}
+
+	@Info("Creates a value using the supplied factory")
+	static <T> T make(Supplier<T> factory) {
+		return Util.make(factory);
+	}
+
+	@Info("Initializes a value using the consumer and returns that same value")
+	static <T> T make(T value, Consumer<? super T> initializer) {
+		return Util.make(value, initializer);
+	}
+
+	@Info("Creates a new map by transforming each value in the input map")
+	static <K, V, R> Map<K, R> mapValues(Map<K, V> map, Function<? super V, R> mapper) {
+		return Util.mapValues(map, mapper);
+	}
+
+	@Info("Checks whether each row of a grid is horizontally symmetrical")
+	static <T> boolean isSymmetrical(int width, int height, List<T> values) {
+		return Util.isSymmetrical(width, height, values);
+	}
+
+	@Info("Calculates a capacity grown by half, at least as large as the requested minimum")
+	static int growByHalf(int currentSize, int minimumSize) {
+		return Util.growByHalf(currentSize, minimumSize);
+	}
+
+	@Info("Validates a list's size, returning a DataResult with Minecraft's size error when it differs")
+	static <T> DataResult<List<T>> fixedSize(List<T> list, int size) {
+		return Util.fixedSize(list, size);
+	}
+
+	@Info("Gets a random element from an array using the supplied random source")
+	static <T> T getRandom(T[] array, RandomSource random) {
+		return Util.getRandom(array, random);
+	}
+
+	@Info("Gets a random integer from an array using the supplied random source")
+	static int getRandom(int[] array, RandomSource random) {
+		return Util.getRandom(array, random);
+	}
+
+	@Info("Gets a random element from a nonempty list using the supplied random source")
+	static <T> T getRandom(List<T> list, RandomSource random) {
+		return Util.getRandom(list, random);
+	}
+
+	@Info("Gets a random element, or an empty Optional for an empty list")
+	static <T> Optional<T> getRandomSafe(List<T> list, RandomSource random) {
+		return Util.getRandomSafe(list, random);
+	}
+
+	@Info("Shuffles the supplied mutable list in place")
+	static <T> void shuffle(List<T> list, RandomSource random) {
+		Util.shuffle(list, random);
+	}
+
+	@Info("Returns a shuffled mutable copy of an array")
+	static <T> List<T> shuffledCopy(T[] array, RandomSource random) {
+		return Util.shuffledCopy(array, random);
+	}
+
+	@Info("Returns a shuffled mutable copy of a list")
+	static <T> List<T> shuffledCopy(List<T> list, RandomSource random) {
+		return Util.toShuffledList(list.stream(), random);
+	}
+
+	@Info("Returns an immutable copy of the list with an element appended")
+	static <T> List<T> copyAndAdd(List<T> list, T element) {
+		return Util.copyAndAdd(list, element);
+	}
+
+	@SafeVarargs
+	@Info("Returns an immutable copy of the list with the elements appended")
+	static <T> List<T> copyAndAdd(List<T> list, T... elements) {
+		return Util.copyAndAdd(list, elements);
+	}
+
+	@Info("Returns an immutable copy of the list with an element prepended")
+	static <T> List<T> copyAndAdd(T element, List<T> list) {
+		return Util.copyAndAdd(element, list);
+	}
+
+	@Info("Returns an immutable copy of the map with an entry added or replaced")
+	static <K, V> Map<K, V> copyAndPut(Map<K, V> map, K key, V value) {
+		return Util.copyAndPut(map, key, value);
 	}
 
 	@Info("Checks if the passed in object is an instance of WrappedGY")

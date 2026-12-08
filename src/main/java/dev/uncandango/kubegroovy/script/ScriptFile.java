@@ -14,16 +14,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/// A single `.groovy` script file loaded from disk that needs to be evaluated.
-/// Additional _file properties_ can be specified in the form of line comments before
-/// any regular script lines, including:
-///
-///    - `priority <priority>` – integer sort key; higher values execute first (default 0)
-///   - `ignore(d) <true>`: if `true`, the file will be skipped
-///   - `packmode <mode>`: only load when the active pack-mode matches this string
-///   - `requires <mod>` – one or more mod IDs that must be present (or `client` to only load the script on client-side)
-///
-/// Script files are loaded in the order of their priority, then by their file path.
+
+/// Leading script comments can set priority, ignored, packmode and requires properties. Higher priorities load
+/// first, then file paths; requires can name mods or restrict a file to the client.
 public class ScriptFile implements Comparable<ScriptFile> {
 	private static final Pattern PROPERTY_PATTERN = Pattern.compile("^(\\w+)\\s*[:=]?\\s*(-?\\w+)$");
 
@@ -86,11 +79,11 @@ public class ScriptFile implements Comparable<ScriptFile> {
 			try {
 				cx.engine.run(this.info.locationPath, cx.binding);
 			} catch (Throwable ex) {
-			cx.getConsole().error("", ex);
-		}
+				cx.getConsole().error("Failed to load script file '" + info.location + "'", ex);
+			}
 		});
 
-		lines = StringUtilsWrapper.EMPTY_STRING_ARRAY; // free memory
+		lines = StringUtilsWrapper.EMPTY_STRING_ARRAY;
 	}
 
 	public List<String> getProperties(String s) {

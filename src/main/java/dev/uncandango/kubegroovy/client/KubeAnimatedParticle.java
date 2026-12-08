@@ -65,7 +65,6 @@ public class KubeAnimatedParticle extends SimpleAnimatedParticle {
 		setParticleSpeed(speed.x(), speed.y(), speed.z());
 	}
 
-	// Getters for protected values
 
 	public ClientLevel getLevel() {
 		return level;

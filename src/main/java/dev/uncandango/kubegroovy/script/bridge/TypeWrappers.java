@@ -26,13 +26,10 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
+
 /**
- * Registry of script-facing type wrappers.
- *
- * The public map is retained for addon compatibility, but its values are now
- * entries carrying the validator and the original factory. Explicit Groovy
- * casts and generated method and constructor bridges share these conversions,
- * including eligible values nested inside supported containers.
+ * Share registered conversions between explicit casts and generated method/constructor bridges, including
+ * supported nested containers. Keep the public map for addon compatibility.
  */
 public class TypeWrappers {
 	public final Map<Class<?>, Entry> wrappers = new ConcurrentHashMap<>();
@@ -106,6 +103,7 @@ public class TypeWrappers {
 		return wrapper != null;
 	}
 
+	
 	/** Only inspect containers whose contents the bridge can convert. */
 	public boolean hasWrappedContainer(TypeInfo target) {
 		if (target.asClass().isArray()) {
@@ -128,6 +126,7 @@ public class TypeWrappers {
 	}
 
 	public boolean hasWrapper(String targetName) {
+		
 		// Groovy AST names nested classes with dots (Outer.Inner) while
 		// Class.getName uses '$' (Outer$Inner); match both spellings so
 		// explicit casts to nested wrapper targets are rewritten instead of
@@ -154,7 +153,6 @@ public class TypeWrappers {
 		}
 	}
 
-	/** Convert an explicit Groovy cast through the registered wrapper. */
 	public Object coerce(Object value, TypeInfo target) {
 		var cx = Context.getCurrent();
 		if (target == null) {
@@ -231,7 +229,6 @@ public class TypeWrappers {
 		return list;
 	}
 
-	/** Convert an explicit Groovy cast through the registered wrapper. */
 	public Object coerce(Object value, Class<?> target) {
 		var cx = Context.getCurrent();
 		if (target == null) {

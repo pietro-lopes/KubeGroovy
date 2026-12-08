@@ -2,6 +2,7 @@ package dev.uncandango.kubegroovy.client.icon;
 
 import java.util.Objects;
 
+
 /// Pixel layout for one screenshot. Computed again each frame so resizing the
 /// window or changing the requested icon size never puts a cell outside it.
 public record IconExportBatch(int columns, int capacity, int cellSize) {

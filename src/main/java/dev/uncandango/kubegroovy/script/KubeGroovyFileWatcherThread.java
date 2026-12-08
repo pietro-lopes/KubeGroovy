@@ -3,10 +3,8 @@ package dev.uncandango.kubegroovy.script;
 import java.io.IOException;
 import java.nio.file.Files;
 
-/// Daemon that polls loaded script files once per second and triggers a full reload
-/// when any file's last-modified timestamp changes.
-///
-/// Only starts when `DevProperties.reloadOnFileSave` is `true`.
+
+/// Poll script timestamps once per second and reload changed scripts only when reloadOnFileSave is enabled.
 public class KubeGroovyFileWatcherThread extends Thread {
 	public final ScriptType scriptType;
 	public final ScriptFile[] files;

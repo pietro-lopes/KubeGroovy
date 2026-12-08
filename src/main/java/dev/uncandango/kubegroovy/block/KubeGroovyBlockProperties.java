@@ -14,7 +14,8 @@ public class KubeGroovyBlockProperties extends BlockBehaviour.Properties {
 		this.blockBuilder = blockBuilder;
 
 		if (copyPropertiesFrom != null) {
-			// incredibly cursed but alternative is ATing every field
+			
+			// Copy block properties reflectively to avoid maintaining an access transformer for every field.
 
 			try {
 				var from = copyPropertiesFrom.properties();

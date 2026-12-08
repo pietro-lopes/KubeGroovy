@@ -71,18 +71,17 @@ public class FluidTypeBuilder extends BuilderBase<FluidType> {
 		return this;
 	}
 
-	/** Sets the generated texture location used for the still-fluid asset. */
 	public FluidTypeBuilder actualStillTexture(Identifier actualStillTexture) {
 		this.actualStillTexture = actualStillTexture;
 		return this;
 	}
 
-	/** Sets the generated texture location used for the flowing-fluid asset. */
 	public FluidTypeBuilder actualFlowingTexture(Identifier actualFlowingTexture) {
 		this.actualFlowingTexture = actualFlowingTexture;
 		return this;
 	}
 
+	
 	/** Applies a tint while the source fluid textures are copied into generated assets. */
 	public FluidTypeBuilder textureTint(KubeColor textureTint) {
 		this.textureTint = textureTint;

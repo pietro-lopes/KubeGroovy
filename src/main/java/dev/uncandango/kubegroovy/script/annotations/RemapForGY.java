@@ -6,7 +6,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Legacy compat: remaps member name for scripts. Currently no-op, kept for source compat. */
+
+/**
+ * Provide the script-facing member alias consumed by the Groovy dispatch bridge.
+ */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.FIELD, ElementType.TYPE})

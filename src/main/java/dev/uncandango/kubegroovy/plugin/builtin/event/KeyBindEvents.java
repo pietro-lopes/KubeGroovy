@@ -6,6 +6,7 @@ import dev.uncandango.kubegroovy.event.EventGroup;
 import dev.uncandango.kubegroovy.event.EventHandler;
 import dev.uncandango.kubegroovy.event.TargetedEventHandler;
 
+
 /// Client-side keybind events.
 /// Use [#REGISTRY] at startup to register new keys, then [#PRESSED]/[#RELEASED]/[#TICK] to handle them.
 public interface KeyBindEvents {

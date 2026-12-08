@@ -3,7 +3,6 @@ package dev.uncandango.kubegroovy.script.type;
 import java.util.Collection;
 import java.util.List;
 
-// [string, number]
 public record JSFixedArrayTypeInfo(List<GYOptionalParam> types) implements TypeInfo {
 	@Override
 	public Class<?> asClass() {

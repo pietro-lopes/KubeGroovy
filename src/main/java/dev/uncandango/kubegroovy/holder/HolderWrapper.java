@@ -55,16 +55,15 @@ public interface HolderWrapper {
 	static Holder.Reference<?> wrapRef(KubeGroovyContext cx, Object from, TypeInfo param) {
 		var h = wrap(cx, from, param);
 
-		// Self or wrapped holder
 		if (h.getDelegate() instanceof Holder.Reference<?> ref) {
 			return ref;
 		} else if (h instanceof Holder.Direct<?>) {
-			// Create intrusive instead?
 			throw Context.reportRuntimeError("Can't interpret '" + from + "' as a Reference Holder: cannot obtain its registry id", cx);
 		}
 
 		//noinspection DataFlowIssue
-		return Holder.Reference.createStandAlone(Cast.to(cx.lookupRegistry(param, from)), h.getKey()); // Only null with direct holders
+		
+		return Holder.Reference.createStandAlone(Cast.to(cx.lookupRegistry(param, from)), h.getKey()); // Only direct holders can lack a registry key here.
 	}
 
 	static HolderSet<?> wrapSet(KubeGroovyContext cx, Object from, TypeInfo param) {

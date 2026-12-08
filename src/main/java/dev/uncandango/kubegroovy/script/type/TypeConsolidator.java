@@ -101,6 +101,7 @@ public final class TypeConsolidator {
         if (type == null || type.isPrimitive() || type == Object.class) {
             return null;
         }
+		
 		// no '.computeIfAbsent(...)' because of 'java.util.ConcurrentModificationException'
 		var got = MAPPINGS.get(type);
 		if (got == null) {
@@ -114,33 +115,20 @@ public final class TypeConsolidator {
     private static Map<VariableTypeInfo, TypeInfo> collect(Class<?> type) {
         var mapping = new HashMap<VariableTypeInfo, TypeInfo>();
 
+        
         /**
-         * (classes are named as 'XXX': A, B, C, ...)
-         * (type variables are named as 'Tx': Ta, Tb, Tc, ...)
-		 *
-         * let's consider the most extreme case:
-         * class A<Ta> {}
-         * interface B<Tb> {}
-         * class C<Tc> extends A<Tc> {}
-         * class D<Td> extends C<Td> implements B<A<Td>> {}
-         *
-         * assuming that input 'type' is C.class
+         * Flatten inherited type mappings across classes and interfaces. For D<Td> extends C<Td> implements
+         * B<A<Td>>, with C<Tc> extends A<Tc>, resolve Ta and Tc to Td and Tb to A<Td>.
          */
 
-        //collect current level mapping
-        //current level types will only be consolidated by mappings from its subclasses
         var parent = type.getSuperclass();
 
-        //in our D.class example, this will collect mapping from C<Td>, forming Tc -> Td
         extractSuperMapping(type.getGenericSuperclass(), mapping);
 
-        //in our D.class example, this will collect mapping from B<A<Td>>, forming Tb -> A<Td>
         for (var genericInterface : type.getGenericInterfaces()) {
             extractSuperMapping(genericInterface, mapping);
         }
 
-        //mapping from super
-        //in our D.class example, super mapping will only include Ta -> Tc
         var superMapping = getMapping(parent);
 
 		var interfaces = type.getInterfaces();
@@ -153,18 +141,12 @@ public final class TypeConsolidator {
             return postMapping(mapping);
         }
 
-        // 'flatten' super mapping
         var merged = new HashMap<>(transformMapping(superMapping, mapping));
-		// 'flatten' interface mapping
 		for (var interfaceMapping : interfaceMappings) {
 			merged.putAll(transformMapping(interfaceMapping, mapping));
 		}
-        // merge all mappings
         merged.putAll(mapping);
 
-        //in our D.class example, our mapping will include Ta -> Td, Tb -> A<Td>, Tc -> Td.
-        //the 'flattened' means that all related type (Ta, Tb, Tc) can be directly mapped to
-        //the type used by D.class (Td), so we only need to apply the mapping ONCE
         return postMapping(merged);
     }
 
@@ -190,8 +172,8 @@ public final class TypeConsolidator {
         if (superType instanceof ParameterizedType parameterized
             && parameterized.getRawType() instanceof Class<?> parent
         ) {
-            final var params = parent.getTypeParameters(); // T
-            final var args = parameterized.getActualTypeArguments(); // T is mapped to
+            final var params = parent.getTypeParameters();
+            final var args = parameterized.getActualTypeArguments();
             for (int i = 0; i < args.length; i++) {
                 pushTo.put(TypeInfo.of(params[i]), TypeInfo.of(args[i]));
             }

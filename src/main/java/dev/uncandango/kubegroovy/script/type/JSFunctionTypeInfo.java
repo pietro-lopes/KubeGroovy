@@ -3,7 +3,6 @@ package dev.uncandango.kubegroovy.script.type;
 import java.util.Collection;
 import java.util.List;
 
-// (a: string) => void
 public record JSFunctionTypeInfo(List<GYOptionalParam> params, TypeInfo returnType) implements TypeInfo {
 	@Override
 	public Class<?> asClass() {

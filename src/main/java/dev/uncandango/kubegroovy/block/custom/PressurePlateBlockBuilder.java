@@ -41,7 +41,6 @@ public class PressurePlateBlockBuilder extends ShapedBlockBuilder implements But
 		super(i, "_pressure_plate");
 		noCollision();
 		tagBoth(PRESSURE_PLATE_TAGS);
-		// tagBoth(BlockTags.WOODEN_PRESSURE_PLATES.identifier());
 		behaviour = BlockSetType.OAK;
 		ticksToStayPressed = 20;
 	}

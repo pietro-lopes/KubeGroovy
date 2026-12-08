@@ -18,9 +18,6 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Integration for the wiki tutorials/tags example scripts (`tag_events.groovy`): the tag edits run at
-/// datapack load, and their effect is asserted against the bound tags - a fresh item tag gains and
-/// loses members and nests another tag, and a vanilla block tag gains a member.
 @ForEachTest(groups = "kubegroovy.tag.event")
 public class TagEventTests {
 	@GameTest

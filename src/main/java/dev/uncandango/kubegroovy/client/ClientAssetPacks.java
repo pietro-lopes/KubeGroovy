@@ -72,15 +72,6 @@ public class ClientAssetPacks {
 
 		KubeGroovyPlugins.forEachPlugin(internalAssetPack, KubeGroovyPlugin::generateAssets);
 
-		/*
-		// Originally internalAssetPack.buildSounds();
-
-		for (var pack : packs) {
-			if (pack instanceof KubeResourceGenerator generator) {
-				generator.flush();
-			}
-		}
-		 */
 
 		var langMap = new HashMap<LangKubeEvent.Key, String>();
 		var langEvents = new HashMap<String, LangKubeEvent>();
@@ -141,8 +132,8 @@ public class ClientAssetPacks {
 			lang.addProperty(entry.getKey().key(), entry.getValue());
 		}
 
-		for (var e1 : finalMap.entrySet()) { // namespaces
-			for (var e2 : e1.getValue().entrySet()) { // languages
+		for (var e1 : finalMap.entrySet()) {
+			for (var e2 : e1.getValue().entrySet()) {
 				internalAssetPack.json(Identifier.parse(e1.getKey() + ":lang/" + e2.getKey()), e2.getValue());
 			}
 		}

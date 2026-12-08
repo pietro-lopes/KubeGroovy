@@ -9,7 +9,6 @@ import net.neoforged.testframework.gametest.GameTest;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertFired;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 
-/// Category 4. Verifies the Groovy syntax exercised by `syntax_checks.groovy`.
 @ForEachTest(groups = "kubegroovy.syntax")
 public class SyntaxTests {
 	private static final String[] IDS = {

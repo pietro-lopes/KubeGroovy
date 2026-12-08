@@ -131,6 +131,5 @@ public class RegistryKubeEvent<T> implements KubeStartupEvent, AdditionalObjectR
 		objStorage.objects.put(builder.id, (BuilderBase) builder);
 		RegistryObjectStorage.ALL_BUILDERS.add(builder);
 
-		// registry.deferredRegister.register()
 	}
 }

@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** Shared lookup rules for the runtime recipe map and its IDE snapshot. */
 @HideFromGY
 @ApiStatus.Internal
 public final class RecipeFunctionLookup {

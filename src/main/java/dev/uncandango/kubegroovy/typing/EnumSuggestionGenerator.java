@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 
+
 /** Exports only enum names that cannot be reconstructed from constant declarations in PSI. */
 public final class EnumSuggestionGenerator {
 	private EnumSuggestionGenerator() {
@@ -24,6 +25,7 @@ public final class EnumSuggestionGenerator {
 				.map(name -> name.toLowerCase(Locale.ROOT)).toList();
 			var staticNames = Arrays.stream(constants).map(value -> ((Enum<?>) value).name().toLowerCase(Locale.ROOT)).toList();
 			if (!names.equals(staticNames)) {
+				
 				// Explicit addon providers remain authoritative, including their ordering and duplicates.
 				values.putIfAbsent(TypeSuggestionCatalog.className(type), names);
 			}

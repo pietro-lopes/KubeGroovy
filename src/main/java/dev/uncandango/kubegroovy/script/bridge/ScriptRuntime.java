@@ -1,6 +1,5 @@
 package dev.uncandango.kubegroovy.script.bridge;
 
-/** Legacy-compat runtime helpers. Mostly no-ops delegating to plain Java. */
 public final class ScriptRuntime {
 	private ScriptRuntime() {
 	}

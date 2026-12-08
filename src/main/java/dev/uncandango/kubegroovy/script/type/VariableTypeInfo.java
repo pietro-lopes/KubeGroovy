@@ -15,6 +15,7 @@ public class VariableTypeInfo extends TypeInfoBase {
 	static final Map<TypeVariable<?>, VariableTypeInfo> CACHE = new HashMap<>();
 
 	private final TypeVariable<?> raw;
+	
 	// defer bound init to handle "T extends Enum<T>" properly
 	private TypeInfo mainBound;
 
@@ -22,11 +23,9 @@ public class VariableTypeInfo extends TypeInfoBase {
 		this.raw = typeVariable;
 	}
 
+	
 	/**
-	 * ideally this method should never be called because all variable types should be consolidated
-	 * via {@link VariableTypeInfo#consolidate(Map)} before being used.
-	 *
-	 * @see #consolidate(Map)
+	 * Consolidate type variables before using their runtime class; unresolved variables fall back to their bound.
 	 */
 	@Override
 	public Class<?> asClass() {
@@ -57,7 +56,6 @@ public class VariableTypeInfo extends TypeInfoBase {
 	public TypeInfo[] getBounds() {
 		var rawBounds = raw.getBounds();
 		if (rawBounds.length == 1 && rawBounds[0] == Object.class) {
-			// shortcut for most type variables with no bound
 			return TypeInfo.EMPTY_ARRAY;
 		}
 		return Arrays.stream(rawBounds)

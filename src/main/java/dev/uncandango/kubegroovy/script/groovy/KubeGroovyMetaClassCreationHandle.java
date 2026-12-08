@@ -18,7 +18,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.Predicate;
 // TODO: REMOVE THIS CLASS, THIS IS OUTDATED, WE ARE NOT USING CUSTOM METACLASS ANYMORE
-/** Installs the narrow KubeGroovy dispatch bridge used by script call sites. */
 public final class KubeGroovyMetaClassCreationHandle extends MetaClassRegistry.MetaClassCreationHandle {
 	public static final KubeGroovyMetaClassCreationHandle INSTANCE = new KubeGroovyMetaClassCreationHandle();
 
@@ -29,9 +28,6 @@ public final class KubeGroovyMetaClassCreationHandle extends MetaClassRegistry.M
 		for (var data : ModList.get().getAllScanData()) {
 			for (var annotation : data.getAnnotations()) {
 				if (predicate.test(annotation.annotationType().getClassName())){
-//					KubeGroovy.LOGGER.info("Found annotation: " + annotation.annotationType().getClassName());
-//					KubeGroovy.LOGGER.info("At class: " + annotation.clazz().getClassName());
-//					KubeGroovy.LOGGER.info("At member: " + annotation.memberName());
 					injectedTypes.add(annotation.clazz().getClassName());
 				}
 			}
@@ -51,11 +47,12 @@ public final class KubeGroovyMetaClassCreationHandle extends MetaClassRegistry.M
 
 	public static synchronized void install() {
 		// TODO: KEEP THIS HARDCODED UNTIL WE REMOVE THIS CLASS, THIS IS OUTDATED, WE ARE NOT USING CUSTOM METACLASS ANYMORE
-		if (true) { // installed
+		if (true) {
 			return;
 		}
 		MetaClassRegistry registry = GroovySystem.getMetaClassRegistry();
 		registry.setMetaClassCreationHandle(INSTANCE);
+		
 		// Plugins may have caused a Groovy MetaClass to be created before the
 		// script context is initialized.  Evict those application classes so the
 		// new creation handle is used for the first script call.
@@ -76,32 +73,23 @@ public final class KubeGroovyMetaClassCreationHandle extends MetaClassRegistry.M
 		installed = true;
 	}
 
-	/** Refresh the concrete Minecraft classes which receive KGY interfaces. */
 	public static void refreshInjectedTypes() {
 		ClassLoader loader = KubeGroovyMetaClassCreationHandle.class.getClassLoader();
 		for (String name : INJECTED_TYPES_LAZY.get()) {
 			try {
 				refresh(Class.forName(name, false, loader));
 			} catch (ClassNotFoundException | IllegalClassLoadError | NoClassDefFoundError ignored) {
-				// Client-only classes are absent from a dedicated server classpath.
 			}
 		}
 	}
 
-	/** Rebind an already-resolved application class to the bridge meta class. */
 	public static void refresh(Class<?> type) {
-//		MetaClassRegistry registry = GroovySystem.getMetaClassRegistry();
-//		registry.removeMetaClass(type);
-//		var metaClass = new KubeGroovyMetaClass(registry, type);
-//		metaClass.initialize();
-//		registry.setMetaClass(type, metaClass);
 	}
 
+	
 	/**
-	 * Callback arguments can be classes whose Groovy meta class was created by a
-	 * plugin before the script context installed the bridge. Refresh only
-	 * application types carrying one of the bridge annotations, keeping ordinary
-	 * Java dispatch untouched for all other values.
+	 * Refresh annotated application arguments whose metaclasses may predate the script bridge; retain ordinary
+	 * Java dispatch for other values.
 	 */
 	public static void refreshIfNeeded(Object value) {
 		if (value == null) {

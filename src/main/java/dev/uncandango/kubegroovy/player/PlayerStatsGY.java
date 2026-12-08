@@ -34,7 +34,9 @@ public class PlayerStatsGY {
 		return statFile.getValue(stat);
 	}
 
-	@HideFromGY // To prevent ambiguity. The type wrapper should automatically wrap RL's to Stats using #statOf if you wish to grab a stat by RL from a script
+	
+	@HideFromGY // Hide the overload to avoid script-dispatch ambiguity; the stat wrapper resolves identifier inputs through
+	// statOf.
 	public int get(Identifier rl) {
 		return get(Stats.CUSTOM.get(rl));
 	}

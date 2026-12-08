@@ -67,19 +67,11 @@ public class RecipeTypeFunction implements WrappedGY {
 					var recipe = schemaType.schema.deserialize(sourceLine, this, null, JsonUtils.objectOf(args[0]));
 					recipe.afterLoaded(stack);
 					return event.addRecipe(recipe, true);
-					// throw new RecipeExceptionGY("Use event.custom(json) for json recipes!");
 				}
 
 				throw new KubeRuntimeException("Constructor for " + id + " with " + args.length + " arguments not found!").source(sourceLine);
 			}
 
-			/*
-			if (args1 == null || args1.isEmpty()) {
-				throw new RecipeExceptionGY("Recipe requires at least one argument!");
-			} else if (schemaType.schema.keys.length == 0 && args1.size() != 1) {
-				throw new RecipeExceptionGY("Custom recipe has to use a single json object argument!");
-			}
-			 */
 
 			var argMap = new ComponentValueMap(args.length);
 			int index = 0;

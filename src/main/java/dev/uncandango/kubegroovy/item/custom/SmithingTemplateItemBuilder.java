@@ -48,7 +48,6 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 		""")
 	public SmithingTemplateItemBuilder appliesTo(String text) {
 		appliesToText = switch (text) {
-			// reuse the existing translation keys if they match
 			case "Armor" -> SmithingTemplateItem.ARMOR_TRIM_APPLIES_TO;
 			case "Diamond Equipment" -> SmithingTemplateItem.NETHERITE_UPGRADE_APPLIES_TO;
 			default -> defaultTranslateableTooltipComponent(text, "applies_to", true);
@@ -65,7 +64,6 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 		""")
 	public SmithingTemplateItemBuilder ingredients(String text) {
 		ingredientsText = switch (text) {
-			// reuse the existing translation keys if they match
 			case "Ingots and Crystals", "Ingots & Crystals" -> SmithingTemplateItem.ARMOR_TRIM_INGREDIENTS;
 			case "Netherite Ingot" -> SmithingTemplateItem.NETHERITE_UPGRADE_INGREDIENTS;
 			default -> defaultTranslateableTooltipComponent(text, "ingredients", true);
@@ -81,7 +79,6 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 		""")
 	public SmithingTemplateItemBuilder appliesToSlotDescription(String text) {
 		appliesToSlotDescriptionText = switch (text) {
-			// reuse the existing translation keys if they match
 			case "Add a piece of armor" -> SmithingTemplateItem.ARMOR_TRIM_BASE_SLOT_DESCRIPTION;
 			case "Add diamond armor, weapon, or tool" -> SmithingTemplateItem.NETHERITE_UPGRADE_BASE_SLOT_DESCRIPTION;
 			default -> defaultTranslateableTooltipComponent(text, "base_slot_description", false);
@@ -97,7 +94,6 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 		""")
 	public SmithingTemplateItemBuilder ingredientsSlotDescription(String text) {
 		ingredientSlotDescriptionText = switch (text) {
-			// reuse the existing translation keys if they match
 			case "Add ingot or crystal" -> SmithingTemplateItem.ARMOR_TRIM_BASE_SLOT_DESCRIPTION;
 			case "Add Netherite Ingot" -> SmithingTemplateItem.NETHERITE_UPGRADE_BASE_SLOT_DESCRIPTION;
 			default -> defaultTranslateableTooltipComponent(text, "ingredient_slot_description", false);
@@ -241,7 +237,7 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 		return getTranslationKeyGroup() + '.' + id.getNamespace() + ".smithing_template." + id.getPath() + '.' + type;
 	}
 
-	@Override // override so we can add @Info
+	@Override
 	@Info("""
 		Sets the name for this smithing template.
 		Note that the normal display name for all smithing templates is the same and cannot be changed, this instead sets the name in the tooltip (see vanilla smithing templates for what this looks like).
@@ -255,8 +251,9 @@ public class SmithingTemplateItemBuilder extends ItemBuilder {
 
 	@Override
 	public void generateLang(LangKubeEvent lang) {
-		// call super as we still use the display name for the 'upgrade description'
-		// we don't use a custom lang key for that as vanillas format depends on it being an upgrade or trim, and we don't know which it is
+		
+		// Keep the inherited display-name path for upgrade descriptions; vanilla formats upgrade and trim
+		// descriptions differently.
 		super.generateLang(lang);
 		lang.addAll(id.getNamespace(), translations);
 	}

@@ -3,7 +3,6 @@ package dev.uncandango.kubegroovy.script.type;
 import java.util.Collection;
 import java.util.List;
 
-// {a: string, b?: number}
 public record GYObjectTypeInfo(List<GYOptionalParam> fields) implements TypeInfo {
 	public static GYObjectTypeInfo of(GYOptionalParam field) {
 		return new GYObjectTypeInfo(List.of(field));

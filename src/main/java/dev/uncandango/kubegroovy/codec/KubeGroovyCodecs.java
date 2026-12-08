@@ -12,6 +12,7 @@ import dev.uncandango.kubegroovy.KubeGroovy;
 import dev.uncandango.kubegroovy.plugin.builtin.wrapper.StringUtilsWrapper;
 import dev.uncandango.kubegroovy.util.ID;
 import dev.uncandango.kubegroovy.util.TimeGY;
+import dev.uncandango.kubegroovy.script.ScriptManager;
 import dev.uncandango.kubegroovy.script.type.EnumTypeInfo;
 import dev.uncandango.kubegroovy.script.type.TypeInfo;
 import net.minecraft.IdentifierException;
@@ -56,14 +57,18 @@ public interface KubeGroovyCodecs {
 
 	Codec<Class<?>> ENUM_CLASS = Codec.STRING.comapFlatMap(str -> {
 		try {
-			var c = Class.forName(str);
+			var c = Class.forName(str, false, KubeGroovyCodecs.class.getClassLoader());
+
+			if (!ScriptManager.getClassFilter().isAllowed(c)) {
+				return DataResult.error(() -> "Class not allowed by class filter: " + str);
+			}
 
 			if (!c.isEnum()) {
 				return DataResult.error(() -> "Class '" + str + "' is not an enum");
 			}
 
 			return DataResult.success(c);
-		} catch (ClassNotFoundException e) {
+		} catch (ClassNotFoundException | LinkageError e) {
 			return DataResult.error(() -> "Could not find enum class: " + str);
 		}
 	}, Class::getName);

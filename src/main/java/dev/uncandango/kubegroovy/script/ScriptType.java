@@ -18,14 +18,9 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/// The three isolated script execution scopes in KubeGroovy.
-///
-///   - [#STARTUP] is loaded once during mod initialization; requires a full game restart to reload.
-///     Used for registering content and doing other sorts of modifications that need to be done before a world load.
-///   - [#SERVER] can be reloaded via `/reload`; used for recipes, loot tables, and server-side events.
-///   - [#CLIENT] can be reloaded via F3+T (resource pack reload); used for tooltips, rendering, and client-side events.
-///
-/// Each type has its own [ConsoleGY]; all types share ScriptManager's class policy.
+
+/// Startup scripts run during mod initialization; server scripts reload with /reload and client scripts with
+/// resource reloads. Each scope has its own console and shares the class policy.
 public enum ScriptType implements ScriptTypePredicate, ScriptTypeHolder {
 	STARTUP("startup", "KubeGroovy Startup", KubeGroovyPaths.STARTUP_SCRIPTS),
 	SERVER("server", "KubeGroovy Server", KubeGroovyPaths.SERVER_SCRIPTS),

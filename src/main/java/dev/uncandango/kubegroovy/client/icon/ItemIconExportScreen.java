@@ -29,17 +29,12 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/// Renders item and fluid icons to PNG files, then overlays tag badges on the
-/// corresponding saved member icons. Base rendering fills magic-color cells,
-/// draws up to 64 stacks, flushes once, and screenshots the main target. An IO
-/// worker crops, resizes, chroma-keys, and saves each cell. The capture technique
-/// is adapted from IconExporter by CyclopsMC (MIT licensed); batching, tag composition, queue, error
-/// accounting, and filename layout are KubeGroovy's own. Items draw through
-/// `fakeItem`; fluids draw their still-texture sprite tinted by the model.
-/// Client thread only: open through [ItemIconExportScreen#export], which
-/// posts to the main thread. Never touch this from unit tests, it needs a
-/// running client with a window.
+
+/// Capture item and fluid icons in batches, then crop and save cells on an IO worker and compose tag badges from
+/// the saved PNGs. Screen and accounting updates run on the client thread. The capture technique is adapted from
+/// IconExporter by CyclopsMC (MIT licensed).
 public class ItemIconExportScreen extends Screen {
+	
 	/// Opaque magic background, keyed out to transparent on save. The unusual
 	/// RGB value avoids blending with the world behind the GUI and is unlikely
 	/// to occur in a real icon.
@@ -91,6 +86,7 @@ public class ItemIconExportScreen extends Screen {
 		return running && Minecraft.getInstance().screen instanceof ItemIconExportScreen;
 	}
 
+	
 	/// Queues an export and opens the screen. Safe to call from anywhere, the
 	/// actual open happens on the client thread. Refuses when an export is
 	/// already running.
@@ -98,6 +94,7 @@ public class ItemIconExportScreen extends Screen {
 		export(entries, List.of(), outDir, scale, feedback, onDone);
 	}
 
+	
 	/// Queues base icons first, then composites the supplied tag icons from the
 	/// written PNGs after every base screenshot callback has completed.
 	public static void export(List<? extends ExportEntry> entries, List<ItemIconExporter.TagEntry> tags, Path outDir, int scale, Consumer<Component> feedback, @Nullable Consumer<Result> onDone) {
@@ -130,6 +127,7 @@ public class ItemIconExportScreen extends Screen {
 		this.onDone = onDone;
 	}
 
+	
 	/// The game must keep ticking while the screen is open (singleplayer
 	/// would otherwise pause, which also stalls headless test waits).
 	@Override
@@ -155,6 +153,7 @@ public class ItemIconExportScreen extends Screen {
 			if (stalledSinceNanos == 0) {
 				stalledSinceNanos = now;
 			} else if (now - stalledSinceNanos > STALL_TIMEOUT_NANOS) {
+				
 				// Bound both GPU readbacks and PNG workers, including callbacks
 				// that never arrive. Use elapsed time so a high frame rate cannot
 				// time out a busy IO worker. Late completions cannot change the result.
@@ -189,6 +188,7 @@ public class ItemIconExportScreen extends Screen {
 
 	private void renderBatch(GuiGraphicsExtractor graphics) {
 		var mc = Minecraft.getInstance();
+		
 		// The GUI renders in integer multiples of the natural 16-unit icon
 		// size. Render the whole cell, then resize it to the requested output.
 		int exportGuiScale = ItemIconExporter.renderGuiScale(scale);
@@ -260,6 +260,7 @@ public class ItemIconExportScreen extends Screen {
 	}
 
 	private static void renderCell(GuiGraphicsExtractor graphics, ExportEntry entry, int x, int y) {
+		
 		// Oversized models must not draw into a neighboring cell.
 		graphics.enableScissor(x, y, x + 16, y + 16);
 		try {
@@ -296,6 +297,7 @@ public class ItemIconExportScreen extends Screen {
 		mc.execute(() -> completeBatch(cells.size(), successful, unsuccessful));
 	}
 
+	
 	/// All accounting stays on the client thread, including worker completions.
 	private void completeBatch(int size, int saved, int errors) {
 		if (finished) return;
@@ -306,6 +308,7 @@ public class ItemIconExportScreen extends Screen {
 		stalledSinceNanos = 0;
 	}
 
+	
 	/// Draws the fluid's still texture stretched over the 16x16 export cell,
 	/// tinted by its fluid model. Alpha is forced opaque so the
 	/// chroma-keyed background never bleeds through translucent tints.
@@ -351,6 +354,7 @@ public class ItemIconExportScreen extends Screen {
 						int logicalX = (int) ((x + 0.5D) * 16 / scale);
 
 						if (scale == 1) {
+							
 							// At 1px, the full-canvas center lands on the transparent
 							// bottom edge of the badge. Sample its center so the overlay
 							// remains visible at the minimum supported output size.
@@ -517,7 +521,6 @@ public class ItemIconExportScreen extends Screen {
 		}
 	}
 
-	/** Game-directory-relative path for chat, so the user's full path is not shown. */
 	private static String displayPath(Path path) {
 		var absolute = path.toAbsolutePath().normalize();
 		return absolute.startsWith(KubeGroovyPaths.GAMEDIR) ? KubeGroovyPaths.GAMEDIR.relativize(absolute).toString().replace('\\', '/') : String.valueOf(absolute.getFileName());

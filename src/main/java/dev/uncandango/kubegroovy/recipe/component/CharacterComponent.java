@@ -23,7 +23,7 @@ public class CharacterComponent extends SimpleRecipeComponent<Character> {
 
 	@Override
 	public Character wrap(RecipeScriptContext cx, Object from) {
-		// hack: Groovy stores numeric object keys like '0' as integer index properties
+		// Convert numeric map keys to their first digit character before applying ordinary character coercion.
 		return from instanceof Number ? String.valueOf(from).charAt(0) : super.wrap(cx, from);
 	}
 

@@ -162,7 +162,8 @@ public class RecipesKubeEvent implements KubeEvent {
 		for (var entry : recipeJsons.entrySet()) {
 			Identifier recipeId = entry.getKey();
 
-			//Forge: filter anything beginning with "_" as it's used for metadata.
+			
+			// Skip underscore-prefixed recipe paths because NeoForge reserves them for metadata.
 			//noinspection ConstantValue
 			if (recipeId == null || recipeId.getPath().startsWith("_")) {
 				infoSkip("Skipping recipe %s, filename starts with _".formatted(recipeId));
@@ -368,6 +369,7 @@ public class RecipesKubeEvent implements KubeEvent {
 
 	@HideFromGY
 	public void handleFailedRecipe(Identifier id, JsonElement json, Throwable ex) {
+		
 		// only handle recipes that failed because of KubeGroovy interfering
 		if (json instanceof JsonObject obj && obj.has(KubeRecipe.CHANGED_MARKER)) {
 			var sourceLine = SourceLine.fromJson(obj.remove(KubeRecipe.CHANGED_MARKER).getAsJsonObject());
@@ -551,7 +553,9 @@ public class RecipesKubeEvent implements KubeEvent {
 			recipe.json = json;
 			recipe.newRecipe = true;
 
-			// importantly, we return a partial result here!
+			
+			// Keep the partial decode result so callers can report errors while retaining the value that was
+			// decoded.
 			return DataResult.error(() -> errorString, recipe);
 		}
 	}

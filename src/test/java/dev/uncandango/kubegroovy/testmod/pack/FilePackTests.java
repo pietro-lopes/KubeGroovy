@@ -17,12 +17,9 @@ import java.nio.charset.StandardCharsets;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Java-side checks for the file datapack fixtures (`src/test/kubegroovy/data`,
-/// synced into the run's `kubegroovy/` directory by `copyGameTestScripts`).
-/// `data/` is synced to both the dedicated and the client game-test runs, so
-/// these holders run ungated on both: they read the files back through the
-/// sided server resource manager, exercising `KubeFileResourcePack`'s walk,
-/// skip rules, lookups, listings, and its `INTERNAL_RELOAD` close/re-walk path.
+
+/// Read fixture datapack files through the server resource manager on both game-test sides, including the internal
+/// reload close/re-walk path.
 @ForEachTest(groups = "kubegroovy.pack")
 public class FilePackTests {
 	private static Identifier id(String id) {

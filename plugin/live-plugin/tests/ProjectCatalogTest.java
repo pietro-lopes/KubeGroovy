@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-/** Uses the real JSON readers with separate project roots and no installed-file overrides. */
 public final class ProjectCatalogTest extends LivePluginTestCase {
 	private record Catalog(String folder, String support, String filename, String loadMethod) {}
 
@@ -32,6 +31,7 @@ public final class ProjectCatalogTest extends LivePluginTestCase {
 				Class<?> support = loadScript(catalog.folder()).loadClass(catalog.support());
 				Path firstFile = writeCatalog(root.resolve("first"), catalog, "first");
 				writeCatalog(root.resolve("other"), catalog, "other");
+				
 				// Both files have identical timestamps and lengths: only the project path distinguishes them.
 				Object firstSnapshot = load(support, catalog, first);
 				assertEquals(catalog.folder(), List.of("first"), values(catalog, firstSnapshot));
@@ -40,6 +40,7 @@ public final class ProjectCatalogTest extends LivePluginTestCase {
 				assertTrue(catalog.folder(), values(catalog, load(support, catalog, missing)).isEmpty());
 				assertTrue(catalog.folder(), values(catalog, load(support, catalog, null)).isEmpty());
 
+				
 				// Detect changed length even if a quick rewrite keeps the timestamp unchanged.
 				writeCatalog(root.resolve("first"), catalog, "updated-first");
 				Object updated = load(support, catalog, first);

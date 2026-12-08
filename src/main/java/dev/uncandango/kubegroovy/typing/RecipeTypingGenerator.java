@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
+
 /** Copies schema metadata only: no recipe creation, codecs, or default suppliers are executed. */
 public final class RecipeTypingGenerator {
 	private RecipeTypingGenerator() {
@@ -90,7 +91,6 @@ public final class RecipeTypingGenerator {
 			namespaceTargets.put(name, members);
 			return new Target("namespace", name);
 		});
-		// Absent built-in shortcuts may be null in deliberately minimal test storages.
 		lookups.values().removeIf(Objects::isNull);
 		var namespaces = new TreeMap<String, Map<String, String>>();
 		namespaceTargets.forEach((name, targets) -> {
@@ -116,13 +116,11 @@ public final class RecipeTypingGenerator {
 				return parameter(key, optional == null ? key.optional : optional);
 			}).toList()));
 		}
-		// Runtime JSON construction is a fallback only when no one-argument constructor exists.
 		if (!schema.constructors().containsKey(1)) {
 			constructors.add(new Method("call", List.of(new Parameter("json", input(TypeInfo.RAW_MAP), "Recipe JSON", ""))));
 			constructors.add(new Method("call", List.of(new Parameter("json", input(TypeInfo.of(JsonObject.class)), "Recipe JSON", ""))));
 		}
 		var methods = new TreeMap<String, Method>();
-		// The runtime scans all keys and uses the last matching setter.
 		for (var key : schema.keys) {
 			for (var name : key.getValidFunctionNames()) {
 				methods.put(name, new Method(name, List.of(parameter(key, key.optional)), key.getPrimaryFunctionName()));
@@ -142,6 +140,7 @@ public final class RecipeTypingGenerator {
 	}
 
 	private static Parameter parameter(RecipeKey<?> key, @Nullable RecipeOptional<?> optional) {
+		
 		// Only the built-in immutable unit record is read; custom optional implementations are not invoked.
 		String defaultValue = optional == RecipeOptional.DEFAULT ? "null" : "";
 		if (optional instanceof RecipeOptional.Unit.Impl<?>(var value)) {

@@ -35,14 +35,10 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+
 /**
- * Collects runtime-backed method renames derived from {@link RemapForGY} and
- * {@link RemapPrefixForGY}, plus public injected methods under their existing
- * names, keyed by the receiver type the editor resolves.
- * Feeds {@code aliases.json} for the LivePlugin method-alias augment provider,
- * replacing the former hand-maintained list. Mod discovery and visibility
- * filtering mirror the retired {@code ModGdslGenerator} traversal so the
- * emitted triples stay truthful to the bridge.
+ * Derive editor aliases and injected signatures from runtime annotations, using the receiver types the editor
+ * resolves.
  */
 public final class MethodAliasGenerator {
 	private static final String MIXIN_ANNOTATION = Mixin.class.getName();
@@ -73,12 +69,10 @@ public final class MethodAliasGenerator {
 		Map<String, Set<String>> mixinTargets) {
 	}
 
-	/** Takes an immutable view of each currently loaded mod's scannable classes. */
 	public static List<ModData> discoverLoadedMods() {
 		return discoverLoadedMods(MethodAliasGenerator.class.getClassLoader());
 	}
 
-	/** Class-loader overload makes side-specific and missing-class behavior testable without loading a game. */
 	public static List<ModData> discoverLoadedMods(ClassLoader loader) {
 		var modList = ModList.get();
 		var loadedIds = new TreeSet<String>();
@@ -151,6 +145,7 @@ public final class MethodAliasGenerator {
 		}
 	}
 
+	
 	/** Resolves class names without initialization and skips classes unavailable on this runtime side. */
 	public static List<Class<?>> loadClasses(Collection<String> classNames, ClassLoader loader) {
 		var result = new ArrayList<Class<?>>();
@@ -237,18 +232,11 @@ public final class MethodAliasGenerator {
 		return result;
 	}
 
-	/**
-	 * Collects runtime-backed method renames keyed by the receiver type the
-	 * editor resolves. Traversal and visibility filtering mirror the retired
-	 * GDSL collector so the emitted triples stay truthful to the bridge
-	 * without a hand-maintained list.
-	 */
 	public static List<MethodAlias> methodAliases(Collection<ModData> mods) {
 		return methodAliasSignatures(mods).keySet().stream()
 			.sorted(Comparator.comparing(MethodAlias::type).thenComparing(MethodAlias::from).thenComparing(MethodAlias::to)).toList();
 	}
 
-	/** Java declarations for renamed and injected methods missing from the editor's classpath. */
 	public static Map<MethodAlias, List<String>> methodAliasSignatures(Collection<ModData> mods) {
 		var seen = new TreeSet<String>();
 		Map<MethodAlias, List<String>> out = new LinkedHashMap<>();
@@ -268,6 +256,7 @@ public final class MethodAliasGenerator {
 				var receiver = bridge.receiverType();
 				if (isHidden(receiver)) continue;
 				var receiverName = pluginTypeName(receiver);
+				
 				// Start at the most specific interfaces: their inherited methods
 				// retain concrete generic arguments supplied by child interfaces.
 				for (var iface : bridge.interfaces().stream()

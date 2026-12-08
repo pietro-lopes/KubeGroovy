@@ -66,7 +66,6 @@ public class ModResourceBindings {
 
 	@Nullable
 	private BindingProvider createProvider(String modId, String line) {
-		// SERVER name class field/method/<init>?
 		String[] split = line.split("\\s+");
 		if (split.length < 3) {
 			KubeGroovy.LOGGER.error("Invalid binding for '{}' in line: {}", modId, line);

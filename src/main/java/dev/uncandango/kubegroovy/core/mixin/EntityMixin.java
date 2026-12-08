@@ -140,7 +140,6 @@ public abstract class EntityMixin implements EntityKGY {
 	@RemapForGY("addMotion")
 	public abstract void push(double x, double y, double z);
 
-	/// Replaced in GY by [EntityKGY#kgy$getPassengers()].
 	@Shadow
 	@HideFromGY
 	public abstract List<Entity> getPassengers();
@@ -149,7 +148,6 @@ public abstract class EntityMixin implements EntityKGY {
 	@RemapForGY("isOnSameTeam")
 	public abstract boolean isAlliedTo(Entity e);
 
-	/// KubeGroovy adds [EntityKGY#kgy$getFacing()] which also can specify whether the entity is looking down or up.
 	@Shadow
 	@RemapForGY("getHorizontalFacing")
 	public abstract Direction getDirection();
@@ -158,18 +156,11 @@ public abstract class EntityMixin implements EntityKGY {
 	@RemapForGY("extinguish")
 	public abstract void extinguishFire();
 
-	/// Replaced in GY by [EntityKGY#kgy$damage]
 	@Shadow
 	@HideFromGY
 	public abstract void hurt(DamageSource source, float damage);
 
-	// The remaps:
-	// distanceToSqr(double x, double y, double z) - remains as is
-	// distanceToSqr(Vec3 vector) - remains as is
-	// distanceToSqr(Entity entity) - remapped to distanceToEntitySqr
-	// distanceToBlockSqr(BlockPos block) is added by EntityKGY
 
-	/// [EntityKGY#kgy$getType()] returns a string in GY.
 	@Shadow
 	@RemapForGY("getEntityType")
 	public abstract EntityType<?> getType();
@@ -192,7 +183,6 @@ public abstract class EntityMixin implements EntityKGY {
 	@Info("Measures the distance of entity to another entity.")
 	public abstract float distanceTo(Entity arg);
 
-	/// Replaced in GY by [EntityKGY#kgy$getLevel()].
 	@Shadow
 	@HideFromGY
 	public abstract Level level();
@@ -213,7 +203,6 @@ public abstract class EntityMixin implements EntityKGY {
 	@HideFromGY
 	public abstract ItemEntity spawnAtLocation(ServerLevel level, ItemStack itemStack, float offset);
 
-	/// Disambiguates [Entity#snapTo(Vec3, float, float)] in GY.
 	@Shadow
 	@RemapForGY("snapToBlockPos")
 	public abstract void snapTo(BlockPos spawnPos, float yRot, float xRot);

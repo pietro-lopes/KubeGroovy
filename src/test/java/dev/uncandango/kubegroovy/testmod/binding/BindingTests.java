@@ -16,11 +16,7 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Category 3. Verifies that script bindings are reachable and work (`binding_checks.groovy`), including
-/// that the file-writing bindings actually create files on disk.
-///
-/// ID/Text/NBT/JsonUtils checks fire as the script loads, so they are asserted directly. Item and
-/// Ingredient parsing is registry-backed and runs on the first server tick, so those are awaited.
+/// Assert load-time binding effects directly and await registry-backed checks that run on the first server tick.
 @ForEachTest(groups = "kubegroovy.binding")
 public class BindingTests {
 	@GameTest

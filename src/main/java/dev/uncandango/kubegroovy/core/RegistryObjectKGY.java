@@ -44,7 +44,8 @@ public interface RegistryObjectKGY<T> extends SpecialEquality {
 		}
 	}
 
-	@NullUnmarked // should not be null in practical scenarios (i.e. when holders are bound)
+	
+	@NullUnmarked // Bound holders have registry keys; direct holders can return null here.
 	@SuppressWarnings("unchecked")
 	default ResourceKey<T> kgy$getKey() {
 		try {

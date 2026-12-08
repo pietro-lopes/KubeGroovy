@@ -69,7 +69,6 @@ public interface TypeInfo {
 	TypeInfo CLASS = new BasicClassTypeInfo(Class.class);
 	TypeInfo DATE = new BasicClassTypeInfo(Date.class);
 	TypeInfo CONTEXT = new BasicClassTypeInfo(Context.class);
-	//TypeInfo SCRIPTABLE = new BasicClassTypeInfo(Scriptable.class);
 
 	TypeInfo RUNNABLE = new InterfaceTypeInfo(Runnable.class, Boolean.TRUE);
 	TypeInfo RAW_CONSUMER = new InterfaceTypeInfo(Consumer.class, Boolean.TRUE);
@@ -101,19 +100,9 @@ public interface TypeInfo {
 	}
 
 	static TypeInfo ofList(List<?> type) {
-		// This list will receive the classes and the generic types
-		// Generic types also may contain other generic types: some examples:
-		// [RegistryPredicate, [?]] -> RegistryPredicate<?> -> TypeInfo.of(RegistryPredicate).withParams(TypeInfo.NONE)
-		// [RegistryPredicate, [Consumer, [GameTestHelper]]] -> RegistryPredicate<Consumer<GameTestHelper>> -> TypeInfo.of(RegistryPredicate).withParams(TypeInfo.of(Consumer).withParams(TypeInfo.of(GameTestHelper)))
-		// [RegistryPredicate, [Item]] -> RegistryPredicate<Item>
-		// [RegistryPredicate, [MapCodec, [TestEnvironmentDefinition, [?]]]]
-		// [RegistryPredicate, [ArgumentTypeInfo, [?, ?]]]
-		// [RegistryPredicate, [ConsumeEffect.Type, [?]]]
-		// At runtime the outer list holds 1 element ([Raw]) for a raw type or 2 elements
-		// ([Raw, [args]]) for a parameterized type. A "?" wildcard arrives as Object
-		// (? extends Bound arrives as Bound), so an Object in argument position maps to NONE.
-		// Nested argument lists are flat: each Class may be followed by its own argument
-		// list, e.g. Map<List<String>, Integer> arrives as [Map, [List, [String], Integer]].
+		
+		// Decode [Raw, [args]] recursively; a nested Class can be followed by its own argument list. Raw types
+		// contain only Raw; Object in an argument position represents an unbounded wildcard.
 		if (type == null || type.isEmpty()) {
 			return NONE;
 		}
@@ -281,7 +270,6 @@ public interface TypeInfo {
 		return toString();
 	}
 
-	/** Renders the type with canonical fully qualified class names, including nested generic arguments. */
 	default String toStringFQN() {
 		var fqnContext = new TypeStringContext() {
 			@Override
@@ -385,11 +373,6 @@ public interface TypeInfo {
 		return set;
 	}
 
-	/**
-	 * @param mapping see {@link TypeConsolidator#getMapping(Class)}
-	 * @return consolidated type, implementations aare encouraged to return {@code this} if the consolidated type
-	 * is the same as original
-	 */
 	@NotNull
 	default TypeInfo consolidate(@NotNull Map<VariableTypeInfo, TypeInfo> mapping) {
 		return this;

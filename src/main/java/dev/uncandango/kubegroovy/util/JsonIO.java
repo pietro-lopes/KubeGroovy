@@ -70,6 +70,7 @@ public class JsonIO {
 		return toString(readJson(path));
 	}
 
+	
 	/** Script-safe overload: accepts a game-relative string and validates it. */
 	public static String readString(Object path) throws IOException {
 		var cx = Context.getCurrent();
@@ -82,6 +83,7 @@ public class JsonIO {
 		return cx.optionalMapOf(readJson(path));
 	}
 
+	
 	/** Script-safe overload: accepts a game-relative string and validates it. */
 	public static Map<?, ?> read(Object path) throws IOException {
 		var cx = Context.getCurrent();
@@ -102,6 +104,7 @@ public class JsonIO {
 		}
 	}
 
+	
 	/** Script-safe overload: converts Groovy maps/lists and validates the path. */
 	public static void write(Object path, @Nullable Object json) throws IOException {
 		var cx = Context.getCurrent();

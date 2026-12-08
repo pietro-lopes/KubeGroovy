@@ -17,15 +17,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
-/// Discovers, loads, and stores all [KubeGroovyPlugin] instances.
-/// Use [#forEachPlugin] to iterate over all loaded plugins.
 public class KubeGroovyPlugins {
 	private static final List<KubeGroovyPlugin> LIST = new ArrayList<>();
 	private static final ModResourceBindings BINDINGS = new ModResourceBindings();
 
-	/// Scans all mod JARs for plugin and binding definitions.
-	///
-	/// @see #loadMod(String, IModFile, boolean)
 	public static void load(List<IModFile> modFiles, boolean loadClientPlugins) {
 		try {
 			for (var file : modFiles) {
@@ -38,11 +33,9 @@ public class KubeGroovyPlugins {
 		}
 	}
 
-	/// Given a mod file, checks if it has a file defining KubeGroovy plugins or bindings,
-	/// and tries to load them if they exist.
-	///
-	/// For plugin syntax, see [#loadFromFile(java.util.stream.Stream, java.lang.String, boolean)],
-	/// and for bindings, see [ModResourceBindings]. Class rules are registered through plugins.
+	
+	/// Load plugin and binding definitions from a mod file; plugins register class-filter rules through their
+	/// hooks.
 	private static void loadMod(String modId, IModFile mod, boolean loadClientPlugins) throws IOException {
 		var contents = mod.getContents();
 
@@ -54,6 +47,7 @@ public class KubeGroovyPlugins {
 		BINDINGS.readBindings(modId, mod);
 	}
 
+	
 	/// Tries to load KubeGroovy plugins based on the contents of a `kubegroovy.plugins.txt` file.
 	///
 	/// A plugin definition consists of a FQCN referring to a class that implements [KubeGroovyPlugin],
@@ -64,8 +58,8 @@ public class KubeGroovyPlugins {
 	private static void loadFromFile(Stream<String> contents, String source, boolean loadClientPlugins) {
 		KubeGroovy.LOGGER.info("Found plugin source {}", source);
 
-		contents.map(s -> s.split("#", 2)[0].trim()) // allow comments (#)
-			.filter(s -> !s.isBlank()) // filter empty lines
+		contents.map(s -> s.split("#", 2)[0].trim())
+			.filter(s -> !s.isBlank())
 			.flatMap(s -> {
 				String[] line = s.split(" ");
 
@@ -88,7 +82,7 @@ public class KubeGroovyPlugins {
 				}
 
 				try {
-					return Stream.of(Class.forName(line[0])); // try to load plugin class
+					return Stream.of(Class.forName(line[0]));
 				} catch (Throwable t) {
 					KubeGroovy.LOGGER.error("Failed to load plugin {} from source {}: {}", s, source, t);
 					t.printStackTrace();
@@ -98,7 +92,7 @@ public class KubeGroovyPlugins {
 			.filter(KubeGroovyPlugin.class::isAssignableFrom)
 			.forEach(c -> {
 				try {
-					LIST.add((KubeGroovyPlugin) c.getDeclaredConstructor().newInstance()); // create the actual plugin instance
+					LIST.add((KubeGroovyPlugin) c.getDeclaredConstructor().newInstance());
 				} catch (Throwable t) {
 					KubeGroovy.LOGGER.error("Failed to init KubeGroovy plugin {} from source {}: {}", c.getName(), source, t);
 				}

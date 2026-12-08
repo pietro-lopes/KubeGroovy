@@ -20,32 +20,8 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertVerified;
 import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// Java-side checks for the client coverage fixtures
-/// (`startup_scripts/client_coverage_startup.groovy` and
-/// `client_scripts/client_coverage_{events,assets,wrappers}.groovy`), mirroring
-/// how [dev.uncandango.kubegroovy.testmod.wrapper.WrapperTests] covers
-/// `wrapper_checks.groovy`.
-///
-/// Client scripts only load when `Dist` is CLIENT, so these holders are
-/// registered for the client dist only: the dedicated `runGametest` server
-/// never sees them, while the `runGametestClient` run (client + integrated
-/// server in one JVM) executes the real asserts once `/test run testmod:*`
-/// runs.
-///
-/// Deliberately NOT asserted (fire only with manual input or by design never):
-/// - `client.key.pressed|released|tick`, `client.debug.left|right`: need a
-///   physical keypress / F3.
-/// - `client.atlas.*`: `ATLAS_SPRITE_REGISTRY` has no posting site, handlers
-///   never dispatch (covered directly via `AtlasSpriteRegistryKubeEvent`).
-/// - `client.timeout`, `client.interval`: cleared before they can fire.
-/// - `client.particle.ticked|customizer`: the engine never invoked the
-///   registered provider for the spawned particle.
-/// - `client.lang.invalid`: invalid targets are rejected with an error log,
-///   never dispatched.
-/// - `client.assets.texture.empty`, `client.wrapper.loadedTexture.emptyOnly`:
-///   else-branches for a missing texture that exists in the test pack.
-/// - `client.registry.menuScreen.resolved`: the menu lookup is null at
-///   `RegisterMenuScreens` time (only `.called` fires).
+/// Run these holders only on the client, where client scripts and an integrated world are available. Input-driven
+/// handlers and intentionally unreachable or guarded fixture branches are not asserted.
 @ForEachTest(groups = "kubegroovy.client.coverage", side = Dist.CLIENT)
 public class ClientCoverageTests {
 

@@ -80,8 +80,6 @@ public class KubeGroovy {
 		modEventBus = bus;
 		thisMod = mod;
 		VERSION = mod.getModInfo().getVersion().toString();
-		//DISPLAY_NAME = "KubeGroovy " + VERSION;
-		//QUERY = "source=KubeGroovy&mc=" + MC_VERSION_NUMBER + "&loader=neoforge&v=" + URLEncoder.encode(mod.getModInfo().getVersion().toString(), StandardCharsets.UTF_8);
 
 		if (Files.notExists(KubeGroovyPaths.README)) {
 			try {
@@ -156,9 +154,7 @@ public class KubeGroovy {
 		KubeFileResourcePack.scanForInvalidFiles("kubegroovy/data/", KubeGroovyPaths.DATA);
 
 		if (dist.isClient() || !CommonProperties.get().serverOnly) {
-			// See NeoForgeRegistriesSetup.VANILLA_SYNC_REGISTRIES
 			NeoForgeMod.enableMilkFluid();
-			// KubeGroovyComponents.REGISTRY.register(bus);
 			KubeGroovyRecipeSerializers.REGISTRY.register(bus);
 			KubeGroovyMenus.REGISTRY.register(bus);
 			KubeGroovyIngredients.REGISTRY.register(bus);
@@ -171,6 +167,5 @@ public class KubeGroovy {
 		KubeGroovyAttachmentTypes.REGISTRY.register(bus);
 
 		StartupEvents.INIT.post(ScriptType.STARTUP, KubeStartupEvent.BASIC);
-		// KubeGroovyRegistries.chunkGenerators().register(new Identifier(KubeGroovy.MOD_ID, "flat"), () -> KGYFlatLevelSource.CODEC);
 	}
 }

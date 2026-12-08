@@ -151,6 +151,7 @@ public interface ItemWrapper {
 
 		var registries = RegistryAccessContainer.of();
 
+		
 		// safe because wrapTrivial has handled the null case
 		assert from != null;
 		return switch (from) {

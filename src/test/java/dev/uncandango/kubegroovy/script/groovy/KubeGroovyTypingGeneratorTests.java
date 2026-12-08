@@ -355,7 +355,6 @@ class KubeGroovyTypingGeneratorTests {
 		assertTrue(Files.isRegularFile(first.module()));
 		assertTrue(Files.isRegularFile(first.modules()));
 		assertTrue(Files.isRegularFile(game.resolve(".idea/misc.xml")));
-		// GDSL generation is disabled: the compatibility path is reported but no file is written.
 		assertEquals(game.resolve("kubegroovy/typings/kubegroovy.gdsl").normalize(), first.gdsl());
 		assertFalse(Files.exists(first.gdsl()));
 		assertEquals(game.resolve(".live-plugins/kubegroovy/plugin.kts").normalize(), first.livePlugin());
@@ -401,7 +400,6 @@ class KubeGroovyTypingGeneratorTests {
 		assertTrue(result.moduleChanged());
 		assertTrue(Files.readString(module).contains(KubeGroovyTypingGenerator.GENERATED_MARKER));
 
-		// GDSL generation is disabled: manual GDSL files are left untouched.
 		Files.createDirectories(result.gdsl().getParent());
 		Files.writeString(result.gdsl(), "manual GDSL");
 		KubeGroovyTypingGenerator.generate(game, bindings);
@@ -575,7 +573,6 @@ class KubeGroovyTypingGeneratorTests {
 		assertTrue(aliases.contains(new MethodAliasGenerator.MethodAlias(type, "originalName", "friendlyName")));
 		assertTrue(aliases.contains(new MethodAliasGenerator.MethodAlias(type, "staticOriginal", "staticFriendly")));
 		assertFalse(aliases.stream().anyMatch(alias -> alias.from().equals("hidden") || alias.from().equals("privateMethod")));
-		// Deterministic, sorted and deduplicated across mods.
 		var doubled = MethodAliasGenerator.methodAliases(List.of(mod, mod,
 			new MethodAliasGenerator.ModData("amod", List.of(GeneratorFixture.class), List.of())));
 		assertEquals(aliases, doubled);
@@ -788,8 +785,9 @@ class KubeGroovyTypingGeneratorTests {
 		assertNotNull(KubeGroovyTypingGenerator.readBundledBindingsLogoSvg());
 		assertNotNull(KubeGroovyTypingGenerator.readBundledBindingsLogoDarkSvg());
 
-		// The PNG masters are the deterministic lookup fallback: they must decode, and ship at
-		// 32px so the LivePlugin script can bicubic-downscale them to the 16px lookup size.
+		
+		// Ship decodable 32-pixel PNG fallback masters so completion can downscale them to its 16-pixel lookup
+		// size.
 		for (var png : new byte[][] {
 			KubeGroovyTypingGenerator.readBundledBindingsLogo(),
 			KubeGroovyTypingGenerator.readBundledBindingsLogoDark() }) {
@@ -829,7 +827,6 @@ class KubeGroovyTypingGeneratorTests {
 		var data = new MethodAliasGenerator.ModData("shared_fixture", List.of(GeneratorFixture.class), List.of());
 		assertEquals(List.of(String.class), MethodAliasGenerator.loadClasses(List.of(String.class.getName(), "missing.runtime.ClientOnlyType"), getClass().getClassLoader()));
 
-		// GDSL generation is disabled: per-mod GDSL files are not written by the typing generator.
 		var game = temp.resolve("per-mod-game");
 		var result = KubeGroovyTypingGenerator.generate(game, Map.of(), List.of(data,
 			new MethodAliasGenerator.ModData("second_fixture", List.of(GeneratorFixture.class), List.of())), List.of());
@@ -862,7 +859,6 @@ class KubeGroovyTypingGeneratorTests {
 			var fixture = Class.forName("generated.LargeTypingFixture", false, classLoader);
 			var mod = new MethodAliasGenerator.ModData("largefixture", List.of(fixture), List.of());
 			var aliases = MethodAliasGenerator.methodAliases(List.of(mod));
-			// Every kgy$-prefixed member yields exactly one stripped alias.
 			assertEquals(10_000, aliases.size());
 			assertTrue(aliases.contains(new MethodAliasGenerator.MethodAlias(fixture.getCanonicalName(), "kgy$member9999", "member9999")));
 			assertFalse(aliases.stream().anyMatch(alias -> alias.to().contains("kgy$")));
@@ -880,7 +876,6 @@ class KubeGroovyTypingGeneratorTests {
 		var manual = mods.resolve("notes.gdsl");
 		Files.writeString(manual, "manual typing notes");
 
-		// GDSL generation is disabled: existing GDSL files are neither pruned nor overwritten.
 		KubeGroovyTypingGenerator.generate(game, Map.of());
 		assertEquals("// " + KubeGroovyTypingGenerator.GENERATED_MARKER + "\nold", Files.readString(staleGenerated));
 		assertEquals("manual typing notes", Files.readString(manual));

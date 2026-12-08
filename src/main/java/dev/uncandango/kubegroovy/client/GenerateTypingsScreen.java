@@ -22,12 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Options shown by {@code /kubegroovy generate-typings}: where the JetBrains
- * config folder is, whether LivePlugin is installed there, and whether item and
- * fluid icons should be exported for the LivePlugin type suggestions.
- */
-@SuppressWarnings("NotNullFieldNotInitialized") // lateinit fields
+@SuppressWarnings("NotNullFieldNotInitialized")
 public class GenerateTypingsScreen extends Screen {
 	public static final String LIVE_PLUGIN_URL = "https://plugins.jetbrains.com/plugin/7282-liveplugin";
 
@@ -37,7 +32,8 @@ public class GenerateTypingsScreen extends Screen {
 	private static final int YELLOW = 0xFFFFFF55;
 	private static final int RED = 0xFFFF5555;
 
-	// Remembered for the rest of the game session so reopening keeps the user's choice.
+	
+	// Keep the selected options for the game session so reopening this screen restores them.
 	private static @Nullable String lastPath;
 	private static boolean lastGenerateIcons = true;
 

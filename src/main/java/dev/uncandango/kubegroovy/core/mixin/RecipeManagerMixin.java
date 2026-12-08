@@ -112,7 +112,6 @@ public abstract class RecipeManagerMixin extends ContextAwareReloadListener impl
 		SpecialRecipeSerializerManager.INSTANCE.reset();
 		ServerEvents.SPECIAL_RECIPES.post(ScriptType.SERVER, SpecialRecipeSerializerManager.INSTANCE);
 
-		// this will end up calling the NF event which will post the kube event
 		ScopedValue.where(RecipesKubeEvent.INSTANCE, new RecipesKubeEvent(ssm)).run(() -> {
 			ConsoleGY.SERVER.info("Processing recipes...");
 			original.call(manager, lister, ops, codec, result, jsonConsumer);

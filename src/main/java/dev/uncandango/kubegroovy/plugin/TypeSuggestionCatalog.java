@@ -7,7 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/// Immutable, resolved data written for the type-suggestions LivePlugin.
 public record TypeSuggestionCatalog(Map<String, List<String>> values, List<Delegate> delegates,
 	Map<String, Integer> genericDelegates) {
 	public TypeSuggestionCatalog {

@@ -129,7 +129,7 @@ public sealed interface BlockStatePredicate extends Predicate<BlockState>, Repla
 			case RuleTest rule -> rule;
 			case BlockStatePredicate bsp when bsp.asRuleTest() != null ->
 				//noinspection DataFlowIssue
-				bsp.asRuleTest(); // safe
+				bsp.asRuleTest();
 			case null, default -> Optional.ofNullable(NBTWrapper.wrapCompound(o))
 				.map(tag -> RuleTest.CODEC.parse(nbt, tag))
 				.flatMap(DataResult::result)

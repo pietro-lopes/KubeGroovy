@@ -26,7 +26,6 @@ public class NamespaceFunction implements WrappedGY {
 		throw  new IllegalArgumentException("Namespace function has to be passed as arguments");
 	}
 
-	/// Resolves a recipe callable without replacing ordinary Java properties.
 	public RecipeTypeFunction propertyMissing(String name) {
 		var function = map.get(name);
 		if (function == null) {
@@ -35,7 +34,6 @@ public class NamespaceFunction implements WrappedGY {
 		return function;
 	}
 
-	/// Dispatches dotted recipe calls after ordinary Java method resolution.
 	public Object methodMissing(String name, Object args) {
 		Object[] arguments = args == null ? new Object[0] : args instanceof Object[] array ? array : new Object[]{args};
 		var function = map.get(name);

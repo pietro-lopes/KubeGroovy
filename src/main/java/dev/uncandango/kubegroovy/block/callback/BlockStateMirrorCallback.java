@@ -21,7 +21,7 @@ public class BlockStateMirrorCallback extends BlockStateModifyCallback {
 		return mirror.mirror(dir);
 	}
 
-	@HideFromGY // I banish thee ambiguity to the depths of Rhino, never to be seen again!
+	@HideFromGY // Hide this overload from script dispatch to avoid ambiguity with the script-facing callback.
 	@Override
 	public BlockStateModifyCallback mirror(Mirror mirror) {
 		throw new IllegalCallerException("Do not call this or you will get stuck in a loop!");

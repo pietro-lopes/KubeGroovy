@@ -14,10 +14,9 @@ import static dev.uncandango.kubegroovy.testmod.GameAsserts.assertj;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.offset;
 
-/// Integration for the wiki item/block modification examples (`modification_fixtures.groovy`), both
-/// startup events, each asserted by its effect: the ender pearl's max stack size and stone's per-state
-/// destroy speed are the modified values. `block.destroySpeed` writes the block state's `destroySpeed`
-/// field (read by `BlockState#getDestroySpeed`), not the block's `Properties#destroyTime`.
+
+/// Verify modification effects through the live item and block state. destroySpeed changes the state field, not the
+/// block property's destroyTime.
 @ForEachTest(groups = "kubegroovy.modification")
 public class ModificationTests {
 	@GameTest

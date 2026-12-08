@@ -10,7 +10,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import org.jspecify.annotations.Nullable;
 
-/// `minecraft:function` test instance: runs a `test_function` inside a structure.
 @ReturnsSelf
 public class FunctionTestInstanceBuilder extends TestInstanceBuilderBase<FunctionGameTestInstance> {
 	private @Nullable Identifier function;

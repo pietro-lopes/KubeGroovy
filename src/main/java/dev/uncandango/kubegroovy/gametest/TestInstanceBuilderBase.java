@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Rotation;
 
-/// Shared `TestData` setters for the `minecraft:test_instance` datapack registry builders.
 @ReturnsSelf
 public abstract class TestInstanceBuilderBase<T extends GameTestInstance> extends BuilderBase<T> {
 	private final TestDataSpec data;
@@ -89,12 +88,12 @@ public abstract class TestInstanceBuilderBase<T extends GameTestInstance> extend
 		return this;
 	}
 
-	/// Validates the spec, throwing with the builder source line on invalid values.
 	protected final TestDataSpec validatedData() {
 		data.validate(id, sourceLine);
 		return data;
 	}
 
+	
 	/// The environment registry is usually not loaded yet when server registry builders encode, so
 	/// this returns an unbound reference owned by the registry the current `RegistryOps` encode with.
 	protected final Holder<TestEnvironmentDefinition<?>> resolveEnvironment() {

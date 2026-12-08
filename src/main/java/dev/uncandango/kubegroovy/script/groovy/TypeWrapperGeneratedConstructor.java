@@ -109,32 +109,6 @@ public final class TypeWrapperGeneratedConstructor extends GeneratedMetaMethod {
 		}
 		throw new IllegalArgumentException("Couldn't resolve parameter type info");
 	}
-//
-//	@Nullable
-//	public static TypeWrapperGeneratedConstructor create(CachedConstructor delegate, Context context) {
-//		var constructor = delegate.getCachedConstructor();
-//		var paramsTypeInfo = TypeConsolidator.consolidateAll(
-//			TypeInfo.safeOfArray(constructor::getGenericParameterTypes),
-//			TypeConsolidator.getMapping(constructor.getDeclaringClass())
-//		);
-//		var exposedParameterTypes = Arrays.stream(paramsTypeInfo).map(TypeInfo::asClass).toArray(Class<?>[]::new);
-//		var typeWrappers = context.factory.getTypeWrappers();
-//		var shouldWrap = false;
-//
-//		for (int i = 0; i < paramsTypeInfo.length; i++) {
-//			var parameter = paramsTypeInfo[i];
-//			if (parameter.asClass().isArray()) {
-//				var isLastArgument = i == paramsTypeInfo.length - 1;
-//				exposedParameterTypes[i] = isLastArgument ? Object[].class : java.util.List.class;
-//				shouldWrap = true;
-//			} else if (typeWrappers.hasAnyWrapper(parameter)) {
-//				exposedParameterTypes[i] = Object.class;
-//				shouldWrap = true;
-//			}
-//		}
-//
-//		return shouldWrap ? new TypeWrapperGeneratedConstructor(delegate, paramsTypeInfo, exposedParameterTypes) : null;
-//	}
 
 	@Override
 	public int getModifiers() {

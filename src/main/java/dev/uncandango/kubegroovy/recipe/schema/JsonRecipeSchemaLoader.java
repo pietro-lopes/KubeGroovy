@@ -423,19 +423,15 @@ public class JsonRecipeSchemaLoader {
 
 		for (var builder : map.values()) {
 			var schema = builder.getSchema(ops);
-			// System.out.println("SCHEMA " + builder.id);
 
 			for (var constructor : schema.constructors().values()) {
 				for (var key : schema.keys) {
 					if (key.optional != null && !constructor.keys.contains(key) && !constructor.overrides.containsKey(key)) {
 						constructor.defaultValue(key, Cast.to(key.optional));
-						// System.out.println("- V DEF " + key.toString());
 					} else {
-						// System.out.println("- X NOP " + key.toString());
 					}
 				}
 
-				// System.out.println("^ " + constructor);
 			}
 		}
 

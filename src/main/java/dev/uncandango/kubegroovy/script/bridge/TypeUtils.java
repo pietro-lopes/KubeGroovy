@@ -5,7 +5,6 @@ import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
-/** Legacy-compat util for type conversions. Backed by GroovyConversions in real engine. */
 public final class TypeUtils {
 	private TypeUtils() {
 	}
