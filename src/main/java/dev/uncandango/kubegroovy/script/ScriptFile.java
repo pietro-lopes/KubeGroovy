@@ -4,6 +4,7 @@ import dev.uncandango.kubegroovy.CommonProperties;
 import dev.uncandango.kubegroovy.plugin.builtin.wrapper.StringUtilsWrapper;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.neoforge.gametest.GameTestHooks;
 
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -15,8 +16,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 
-/// Leading script comments can set priority, ignored, packmode and requires properties. Higher priorities load
-/// first, then file paths; requires can name mods or restrict a file to the client.
+/// Leading script comments can set priority, ignored, packmode, requires and gametest properties.
+/// Higher priorities load first, then file paths. Requires can name mods or restrict a file to the client.
 public class ScriptFile implements Comparable<ScriptFile> {
 	private static final Pattern PROPERTY_PATTERN = Pattern.compile("^(\\w+)\\s*[:=]?\\s*(-?\\w+)$");
 
@@ -106,6 +107,10 @@ public class ScriptFile implements Comparable<ScriptFile> {
 
 		if (requiredClient && !FMLLoader.getCurrent().getDist().isClient()) {
 			return "Client only";
+		}
+
+		if (getProperty("gametest", "false").equals("true") && !GameTestHooks.isGametestEnabled()) {
+			return "GameTests are disabled";
 		}
 
 		if (!packMode.isEmpty() && !packMode.equals(CommonProperties.get().packMode)) {

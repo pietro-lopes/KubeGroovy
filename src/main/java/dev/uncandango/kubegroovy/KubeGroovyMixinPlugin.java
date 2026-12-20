@@ -11,6 +11,13 @@ import java.util.Set;
 
 @NullUnmarked
 public class KubeGroovyMixinPlugin implements IMixinConfigPlugin {
+	private static final String MIXIN_PACKAGE = "dev.uncandango.kubegroovy.core.mixin.";
+	private static final Set<String> GAME_TEST_PACKET_MIXINS = Set.of(
+		MIXIN_PACKAGE + "PacketDistributorMixin",
+		MIXIN_PACKAGE + "ServerCommonPacketListenerImplMixin",
+		MIXIN_PACKAGE + "mod.ArchitecturyNetworkManagerMixin"
+	);
+
 	@Override
 	public void onLoad(String mixinPackage) {
 	}
@@ -22,6 +29,12 @@ public class KubeGroovyMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+		if (GAME_TEST_PACKET_MIXINS.contains(mixinClassName) && !DevProperties.areGameTestsEnabledAtStartup()) {
+			return false;
+		}
+		if (targetClassName.replace('/', '.').equals("dev.architectury.networking.NetworkManager")) {
+			return FMLLoader.getCurrent().getLoadingModList().getModFileById("architectury") != null;
+		}
 		if (targetClassName.contains("mezz/modnametooltip")) {
 			return FMLLoader.getCurrent().getLoadingModList().getModFileById("modnametooltip") != null;
 		}

@@ -61,6 +61,7 @@
 		"RecipeManagerMixin",
 		"ReloadableServerResourcesMixin",
 		"ResourceKeyMixin",
+		"ServerCommonPacketListenerImplMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin",
 		"SimpleJsonResourceReloadListenerMixin",
@@ -78,7 +79,8 @@
 		"groovy.ConvertedClosureMixin",
 		"groovy.MetaClassImplMixin",
 		"groovy.MetaClassMOPIterMixin",
-		"groovy.CachedFieldMixin"
+		"groovy.CachedFieldMixin",
+		"mod.ArchitecturyNetworkManagerMixin"
 	],
 	"client": [
 		"AbstractClientPlayerMixin",

@@ -1,6 +1,7 @@
 package dev.uncandango.kubegroovy;
 
 import dev.uncandango.kubegroovy.util.BaseProperties;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +19,12 @@ public class DevProperties extends BaseProperties {
 
 	public static void reload() {
 		instance = new DevProperties();
+	}
+
+	static boolean areGameTestsEnabledAtStartup() {
+		// NeoForge initializes SharedConstants.IS_RUNNING_IN_IDE from this same flag.
+		// Use the loader flag directly so mixin selection does not load a game class.
+		return !FMLEnvironment.isProduction() || get().enableGameTests;
 	}
 
 	public boolean virtualPackOutput;
@@ -71,7 +78,7 @@ public class DevProperties extends BaseProperties {
 		strictTags = get("strict_tags", false);
 		alwaysCaptureErrors = get("always_capture_errors", false);
 		reloadOnFileSave = get("reload_on_file_save", false);
-		enableGameTests = get("enable_game_tests", false);
+		enableGameTests = get("enable_game_tests", false) || Boolean.getBoolean("kubegroovy.enableGameTests");
 		kubedexSound = get("kubedex_sound", "entity.experience_orb.pickup");
 	}
 }
